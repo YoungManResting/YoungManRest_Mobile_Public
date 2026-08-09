@@ -23,7 +23,7 @@ import { useNativeAdColors, type NativeAdColors } from '@/theme';
  *
  * 레이아웃
  * - 세로폭 90 고정 (좌측 텍스트 + 우측 이미지 썸네일의 가로형 컴팩트 카드)
- * - 이미지 크리에이티브만 들어오는 것을 전제로 하며, 미디어 영역은 고정 크기·직각이다.
+ * - 미디어는 카드 내부 가용 영역 안에서 원본 종횡비를 유지하고, 잘림 없이 표시한다.
  * - CTA 는 썸네일 우측 하단 오버레이("더보기")로 배치한다.
  *
  * 배경색 규칙 (src/theme 의 `nativeAdColors`)
@@ -43,10 +43,16 @@ import { useNativeAdColors, type NativeAdColors } from '@/theme';
 export const NATIVE_AD_CARD_HEIGHT = 90;
 
 const CARD_PADDING = 8;
-/** 미디어 썸네일 크기 (세로는 카드 높이 - 상하 패딩) */
-const MEDIA_HEIGHT = NATIVE_AD_CARD_HEIGHT - CARD_PADDING * 2;
-const MEDIA_WIDTH = 128;
-const ICON_SIZE = 16;
+const CARD_RIGHT_PADDING = 12;
+const CARD_BORDER_RADIUS = 8;
+const MEDIA_SCALE = 0.9;
+/**
+ * 100pt 카드에서 150×84pt 영역을 쓰는 iOS 레이아웃을 현재 90pt 카드의
+ * 내부 가용 높이에 맞춘 뒤, 카드 경계와 여유를 두도록 90%로 축소한 미디어 최대 영역.
+ */
+const MEDIA_MAX_HEIGHT = (NATIVE_AD_CARD_HEIGHT - CARD_PADDING * 2) * MEDIA_SCALE;
+const MEDIA_MAX_WIDTH = Math.round(150 * (MEDIA_MAX_HEIGHT / 84));
+const ICON_SIZE = 15;
 /** 광고 표기 배지 문구 (AdMob 정책: 광고임을 명확히 표기) */
 const AD_BADGE_LABEL = 'AD';
 /** CTA 표기 문구 — 실제 광고의 CTA 문구 대신 통일된 카피를 쓴다 */
@@ -87,8 +93,6 @@ function NativeAdCardContent({ colors, nativeAd }: { colors: NativeAdColors; nat
   const advertiser = nativeAd.advertiser?.trim() ?? '';
   const callToAction = nativeAd.callToAction.trim();
   const iconUrl = nativeAd.icon?.url;
-  // 이미지 전용 요청이지만, 미디어가 없는 크리에이티브도 있어 존재 여부는 확인한다.
-  const hasMedia = (nativeAd.mediaContent?.aspectRatio ?? 0) > 0;
 
   return (
     <>
@@ -104,59 +108,47 @@ function NativeAdCardContent({ colors, nativeAd }: { colors: NativeAdColors; nat
         </Text>
       </View>
 
-      <View style={styles.textColumn}>
-        {iconUrl || advertiser ? (
-          <View style={styles.badgeRow}>
-            {iconUrl ? (
-              <NativeAsset assetType={NativeAssetType.ICON}>
-                <Image
-                  accessibilityIgnoresInvertColors
-                  source={{ uri: iconUrl }}
-                  style={[styles.icon, { backgroundColor: colors.media }]}
-                />
-              </NativeAsset>
-            ) : null}
-            {advertiser ? (
-              <NativeAsset assetType={NativeAssetType.ADVERTISER}>
-                <Text
-                  maxFontSizeMultiplier={1.1}
-                  numberOfLines={1}
-                  style={[styles.advertiser, { color: colors.textMuted }]}>
-                  {advertiser}
-                </Text>
-              </NativeAsset>
-            ) : null}
-          </View>
-        ) : null}
+      <View style={styles.content}>
+        <View style={styles.textColumn}>
+          {iconUrl || advertiser ? (
+            <View style={styles.badgeRow}>
+              {iconUrl ? (
+                <NativeAsset assetType={NativeAssetType.ICON}>
+                  <Image
+                    accessibilityIgnoresInvertColors
+                    source={{ uri: iconUrl }}
+                    style={[styles.icon, { backgroundColor: colors.media }]}
+                  />
+                </NativeAsset>
+              ) : null}
+              {advertiser ? (
+                <NativeAsset assetType={NativeAssetType.ADVERTISER}>
+                  <Text
+                    maxFontSizeMultiplier={1.1}
+                    numberOfLines={1}
+                    style={[styles.advertiser, { color: colors.textMuted }]}>
+                    {advertiser}
+                  </Text>
+                </NativeAsset>
+              ) : null}
+            </View>
+          ) : null}
 
-        {headline ? (
-          <NativeAsset assetType={NativeAssetType.HEADLINE}>
-            <Text
-              lineBreakStrategyIOS="hangul-word"
-              maxFontSizeMultiplier={1.1}
-              numberOfLines={2}
-              style={[styles.headline, { color: colors.text }]}>
-              {headline}
-            </Text>
-          </NativeAsset>
-        ) : null}
+          {headline ? (
+            <NativeAsset assetType={NativeAssetType.HEADLINE}>
+              <Text
+                lineBreakStrategyIOS="hangul-word"
+                maxFontSizeMultiplier={1.1}
+                numberOfLines={2}
+                style={[styles.headline, { color: colors.text }]}>
+                {headline}
+              </Text>
+            </NativeAsset>
+          ) : null}
+        </View>
 
-        {/* 미디어가 없으면 오버레이를 올릴 곳이 없으므로 텍스트 링크로 대체한다 */}
-        {callToAction && !hasMedia ? (
-          <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
-            <Text
-              maxFontSizeMultiplier={1.1}
-              numberOfLines={1}
-              style={[styles.callToActionLink, { color: colors.ctaBackground }]}>
-              {CALL_TO_ACTION_LABEL}
-            </Text>
-          </NativeAsset>
-        ) : null}
-      </View>
-
-      {hasMedia ? (
         <View style={[styles.mediaFrame, { backgroundColor: colors.media }]}>
-          <NativeMediaView resizeMode="cover" style={styles.media} />
+          <NativeMediaView collapsable={false} resizeMode="contain" style={styles.media} />
           {callToAction ? (
             <View pointerEvents="box-none" style={styles.mediaFooterOverlay}>
               <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
@@ -167,29 +159,33 @@ function NativeAdCardContent({ colors, nativeAd }: { colors: NativeAdColors; nat
             </View>
           ) : null}
         </View>
-      ) : null}
+      </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
+    borderRadius: CARD_BORDER_RADIUS,
+    overflow: 'hidden',
+  },
+  content: {
     alignItems: 'center',
-    borderRadius: 14,
+    flex: 1,
     flexDirection: 'row',
     gap: 10,
-    overflow: 'hidden',
     padding: CARD_PADDING,
+    paddingRight: CARD_RIGHT_PADDING,
   },
   /** 외부 style 로도 덮이지 않도록 마지막에 합성한다 */
   fixedHeight: {
     height: NATIVE_AD_CARD_HEIGHT,
   },
   mediaFrame: {
-    // 라운딩 없음 (직각). AdChoices 아이콘은 SDK 가 이 영역 우측 상단에 겹쳐 그린다.
-    height: MEDIA_HEIGHT,
+    borderRadius: 8,
+    height: MEDIA_MAX_HEIGHT,
     overflow: 'hidden',
-    width: MEDIA_WIDTH,
+    width: MEDIA_MAX_WIDTH,
   },
   media: {
     height: '100%',
@@ -205,8 +201,8 @@ const styles = StyleSheet.create({
   },
   badgeOverlay: {
     // AdChoices(우측 상단)와 같은 높이에 오도록 카드 상단 경계에 붙인다.
-    // 좌측은 라운드 코너(14)를 피해 패딩만큼 들여쓴다.
-    left: CARD_PADDING,
+    // 카드 좌측 상단에 여백 없이 붙이고, 카드의 overflow 로 외곽 곡률을 함께 따른다.
+    left: 0,
     position: 'absolute',
     top: 0,
     zIndex: 1,
@@ -218,8 +214,8 @@ const styles = StyleSheet.create({
   },
   badge: {
     backgroundColor: CHIP_BACKGROUND_COLOR,
-    borderBottomLeftRadius: 4,
     borderBottomRightRadius: 4,
+    borderTopLeftRadius: CARD_BORDER_RADIUS,
     color: CHIP_TEXT_COLOR,
     fontSize: 10,
     fontWeight: '700',
@@ -240,11 +236,6 @@ const styles = StyleSheet.create({
   },
   headline: {
     fontSize: 13,
-    fontWeight: '700',
-    lineHeight: 16,
-  },
-  callToActionLink: {
-    fontSize: 12,
     fontWeight: '700',
     lineHeight: 16,
   },
