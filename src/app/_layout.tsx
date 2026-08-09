@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { initializeAdMob } from '@/ads/admob';
 import { appColors, navigationTheme } from '@/theme';
 
 export const unstable_settings = {
@@ -14,6 +15,13 @@ export const unstable_settings = {
 export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
   const colors = appColors(isDark);
+
+  // AdMob 초기화(iOS 는 ATT 권한 요청 후). 앱 실행당 1회.
+  useEffect(() => {
+    initializeAdMob().catch((error: unknown) => {
+      console.warn('[admob] 초기화 실패', error);
+    });
+  }, []);
 
   // React 트리 밖의 루트 뷰 배경. 화면 전환·테마 전환 시 흰색/검은색이 스치는 것을 막는다.
   useEffect(() => {

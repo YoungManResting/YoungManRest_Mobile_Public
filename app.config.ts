@@ -21,6 +21,74 @@ const APP_NAME = IS_DEV ? '쉬었음(dev)' : '쉬었음';
 const BUNDLE_ID = IS_DEV ? 'com.rested.app.dev' : 'com.rested.app';
 const SCHEME = IS_DEV ? 'rested-dev' : 'rested';
 
+/**
+ * iOS App Tracking Transparency 안내 문구.
+ * react-native-google-mobile-ads 와 expo-tracking-transparency 두 플러그인이
+ * 동일한 Info.plist 키(NSUserTrackingUsageDescription)를 쓰므로 같은 값을 공유한다.
+ * (expo-tracking-transparency 는 값을 주지 않으면 영문 기본 문구를 넣는다)
+ */
+const USER_TRACKING_USAGE_DESCRIPTION =
+  '맞춤 광고를 제공하기 위해 기기 식별자를 사용합니다. 허용하지 않아도 광고는 표시되며, 맞춤도가 낮아질 수 있습니다.';
+
+/**
+ * Google 및 선별된 서드파티 구매자 SKAdNetwork 식별자 (총 50개).
+ * 출처: https://developers.google.com/admob/ios/3p-skadnetworks
+ * 확인 시점: 2026-08-09 (문서상 목록 갱신일 2025-04-02)
+ * ※ 목록은 변경될 수 있으므로 주기적으로 위 문서와 대조해 갱신할 것.
+ */
+const SK_AD_NETWORK_ITEMS = [
+  'cstr6suwn9.skadnetwork', // Google
+  '4fzdc2evr5.skadnetwork', // Aarki
+  '2fnua5tdw4.skadnetwork', // Adform
+  'ydx93a7ass.skadnetwork', // Adikteev
+  'p78axxw29g.skadnetwork', // Amazon
+  'v72qych5uu.skadnetwork', // Appier
+  'ludvb6z3bs.skadnetwork', // Applovin
+  'cp8zw746q7.skadnetwork', // Arpeely
+  '3sh42y64q3.skadnetwork', // Basis
+  'c6k4g5qg8m.skadnetwork', // Beeswax.io
+  's39g8k73mm.skadnetwork', // Bidease
+  'wg4vff78zm.skadnetwork', // BidMachine
+  '3qy4746246.skadnetwork', // Bigabid Media
+  'f38h382jlk.skadnetwork', // Chartboost
+  'hs6bdukanm.skadnetwork', // Criteo
+  'mlmmfzh3r3.skadnetwork', // Digital Turbine DSP
+  'v4nxqhlyqp.skadnetwork', // i-mobile
+  'wzmmz9fp6w.skadnetwork', // InMobi
+  'su67r6k2v3.skadnetwork', // ironSource Ads
+  'yclnxrl5pm.skadnetwork', // Jampp
+  't38b2kh725.skadnetwork', // LifeStreet Media
+  '7ug5zh24hu.skadnetwork', // Liftoff
+  'gta9lk7p23.skadnetwork', // Liftoff Monetize
+  'vutu7akeur.skadnetwork', // LINE Ads Network
+  'y5ghdn5j9k.skadnetwork', // Mediaforce
+  'v9wttpbfk9.skadnetwork', // Meta (1 of 2)
+  'n38lu8286q.skadnetwork', // Meta (2 of 2)
+  '47vhws6wlr.skadnetwork', // MicroAd
+  'kbd757ywx3.skadnetwork', // Mintegral / Mobvista
+  '9t245vhmpl.skadnetwork', // Moloco
+  'a2p9lx4jpn.skadnetwork', // Opera
+  '22mmun2rn5.skadnetwork', // Pangle
+  '44jx6755aq.skadnetwork', // Persona.ly
+  'k674qkevps.skadnetwork', // PubMatic
+  '4468km3ulz.skadnetwork', // Realtime Technologies
+  '2u9pt9hc89.skadnetwork', // Remerge
+  '8s468mfl3y.skadnetwork', // RTB House
+  'klf5c3l5u5.skadnetwork', // Sift Media
+  'ppxm28t8ap.skadnetwork', // Smadex
+  'kbmxgpxpgc.skadnetwork', // StackAdapt
+  'uw77j35x4d.skadnetwork', // The Trade Desk
+  '578prtvx9j.skadnetwork', // Unicorn
+  '4dzt52r2t5.skadnetwork', // Unity Ads
+  'tl55sbb4fm.skadnetwork', // Verve
+  'c3frkrj4fj.skadnetwork', // Viant
+  'e5fvkxwrpn.skadnetwork', // Yahoo!
+  '8c4e2ghe7u.skadnetwork', // Yahoo! Japan Ads
+  '3rd42ekr43.skadnetwork', // YouAppi
+  '97r2b46745.skadnetwork', // Zemanta
+  '3qcr597p9d.skadnetwork', // Zucks
+];
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: APP_NAME,
@@ -79,6 +147,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           resizeMode: 'contain',
           backgroundColor: BRAND_INK,
         },
+      },
+    ],
+    // Google AdMob (네이티브 광고). 앱 ID 는 .env.* / eas.json 에서 주입.
+    [
+      'react-native-google-mobile-ads',
+      {
+        androidAppId: process.env.ADMOB_ANDROID_APP_ID,
+        iosAppId: process.env.ADMOB_IOS_APP_ID,
+        userTrackingUsageDescription: USER_TRACKING_USAGE_DESCRIPTION,
+        skAdNetworkItems: SK_AD_NETWORK_ITEMS,
+      },
+    ],
+    // iOS ATT 권한 요청 API + Android AD_ID 권한 선언
+    [
+      'expo-tracking-transparency',
+      {
+        userTrackingPermission: USER_TRACKING_USAGE_DESCRIPTION,
       },
     ],
   ],
