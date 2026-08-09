@@ -6,7 +6,7 @@
  * 여기 한 곳에서만 정의한다.
  */
 
-export const TAB_NAMES = ['home', 'todo', 'study', 'community', 'portfolio'] as const;
+export const TAB_NAMES = ['home', 'todo', 'study', 'community', 'profile'] as const;
 
 export type TabName = (typeof TAB_NAMES)[number];
 
@@ -15,5 +15,5 @@ export const TAB_TITLES: Record<TabName, string> = {
   todo: '할 일',
   study: '스터디',
   community: '커뮤니티',
-  portfolio: '포트폴리오',
+  profile: '내 정보',
 };

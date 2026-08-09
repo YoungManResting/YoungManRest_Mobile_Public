@@ -53,12 +53,12 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{TAB_TITLES.community}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="portfolio">
+      <NativeTabs.Trigger name="profile">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'person', selected: 'person.fill' }}
           md={{ default: 'person_outline', selected: 'person' }}
         />
-        <NativeTabs.Trigger.Label>{TAB_TITLES.portfolio}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{TAB_TITLES.profile}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );

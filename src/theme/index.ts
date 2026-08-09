@@ -62,6 +62,53 @@ export function appColors(isDark: boolean): AppColors {
   return isDark ? darkColors : lightColors;
 }
 
+/** iOS 시스템 기본 회색(라이트) — systemGray6 / systemGroupedBackground 와 동일한 값. */
+export const APPLE_SYSTEM_GRAY_6 = '#F2F2F7';
+
+export type NativeAdColors = {
+  /** 광고 카드 면 */
+  surface: string;
+  /** 미디어(이미지·동영상) 로딩 전 플레이스홀더 */
+  media: string;
+  /** 헤드라인 등 기본 텍스트 */
+  text: string;
+  /** 광고 배지·본문 등 보조 텍스트 */
+  textMuted: string;
+  /** 카드 내부 구분선 */
+  border: string;
+  /** CTA 버튼 배경 */
+  ctaBackground: string;
+  /** CTA 버튼 텍스트 */
+  ctaText: string;
+};
+
+/**
+ * 네이티브 광고 카드 전용 색상.
+ *
+ * 광고 크리에이티브(대부분 밝은 배경 기준으로 제작됨)의 가독성을 유지하기 위해
+ * 앱 테마와 반대로 두 모드 모두 "밝은 면"을 사용한다.
+ * - 다크 모드 : 흰색(#FFFFFF) — 어두운 화면에서 광고 영역이 카드처럼 분리되어 보인다
+ * - 라이트 모드: 애플 시스템 기본 회색(systemGray6) — 흰 배경 화면과 자연스럽게 구분된다
+ *
+ * 두 배경 모두 밝으므로 텍스트는 잉크 계열로 고정한다(테마에 따라 반전시키지 않는다).
+ */
+export function nativeAdColors(isDark: boolean): NativeAdColors {
+  return {
+    surface: isDark ? '#FFFFFF' : APPLE_SYSTEM_GRAY_6,
+    media: isDark ? APPLE_SYSTEM_GRAY_6 : '#E5E5EA',
+    text: BRAND.ink,
+    textMuted: 'rgba(24, 23, 24, 0.55)',
+    border: 'rgba(24, 23, 24, 0.10)',
+    ctaBackground: BRAND.green,
+    ctaText: '#FFFFFF',
+  };
+}
+
+/** 현재 테마 기준 네이티브 광고 카드 색상. */
+export function useNativeAdColors(): NativeAdColors {
+  return nativeAdColors(useTheme().dark);
+}
+
 /**
  * 현재 테마의 색상 토큰.
  * expo-router 가 항상 `ThemeProvider` 를 제공하므로 어느 화면에서든 사용할 수 있고,
