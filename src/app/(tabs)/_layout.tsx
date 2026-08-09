@@ -1,6 +1,8 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { DynamicColorIOS, Platform } from 'react-native';
 
+import { TAB_TITLES } from './_constants';
+
 const BRAND_COLOR = '#2DA54E';
 
 /**
@@ -24,7 +26,7 @@ export default function TabsLayout() {
           sf={{ default: 'house', selected: 'house.fill' }}
           md={{ default: 'home', selected: 'home_filled' }}
         />
-        <NativeTabs.Trigger.Label>홈</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{TAB_TITLES.home}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="todo">
@@ -32,7 +34,7 @@ export default function TabsLayout() {
           sf={{ default: 'checkmark.circle', selected: 'checkmark.circle.fill' }}
           md={{ default: 'check_circle', selected: 'task_alt' }}
         />
-        <NativeTabs.Trigger.Label>할 일</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{TAB_TITLES.todo}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="study">
@@ -40,7 +42,7 @@ export default function TabsLayout() {
           sf={{ default: 'book', selected: 'book.fill' }}
           md={{ default: 'menu_book', selected: 'local_library' }}
         />
-        <NativeTabs.Trigger.Label>스터디</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{TAB_TITLES.study}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="community">
@@ -48,7 +50,7 @@ export default function TabsLayout() {
           sf={{ default: 'person.2', selected: 'person.2.fill' }}
           md={{ default: 'forum', selected: 'groups' }}
         />
-        <NativeTabs.Trigger.Label>커뮤니티</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{TAB_TITLES.community}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="profile">
@@ -56,7 +58,7 @@ export default function TabsLayout() {
           sf={{ default: 'person', selected: 'person.fill' }}
           md={{ default: 'person_outline', selected: 'person' }}
         />
-        <NativeTabs.Trigger.Label>내 정보</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{TAB_TITLES.profile}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
