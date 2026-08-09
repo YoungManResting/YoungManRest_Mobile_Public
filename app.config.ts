@@ -110,6 +110,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     backgroundColor: '#FFFFFF',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      // Expo Dev Client가 LAN의 Metro(`http://<local-ip>:8081`)에서 JS bundle을
+      // 내려받을 수 있도록 development 빌드에서만 ATS를 완화한다.
+      ...(IS_DEV
+        ? {
+            NSAppTransportSecurity: {
+              NSAllowsArbitraryLoads: true,
+            },
+          }
+        : {}),
     },
   },
 
@@ -121,6 +130,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     // 네이티브 탭바가 키보드 위로 올라오게 하려면 "resize" 필요 (SDK 56+ tabBarRespectsIMEInsets)
     softwareKeyboardLayoutMode: 'resize',
+    // Android 9+에서는 기본적으로 HTTP cleartext가 차단된다. Dev Client의
+    // LAN Metro bundle 접속만 development variant에서 허용한다.
+    ...(IS_DEV ? { usesCleartextTraffic: true } : {}),
   },
 
   web: {
@@ -138,14 +150,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-splash-screen',
       {
         image: './src/asset/splash-icon.png',
-        imageWidth: 180,
+        imageWidth: 214,
         resizeMode: 'contain',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: BRAND_COLOR,
         dark: {
           image: './src/asset/splash-icon.png',
-          imageWidth: 180,
+          imageWidth: 214,
           resizeMode: 'contain',
-          backgroundColor: BRAND_INK,
+          backgroundColor: BRAND_COLOR,
         },
       },
     ],
