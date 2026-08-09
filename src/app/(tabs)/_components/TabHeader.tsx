@@ -1,5 +1,7 @@
-import { Platform, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useAppColors } from '@/theme';
 
 /**
  * 탭 메인 화면 공통 헤더.
@@ -9,23 +11,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
  *
  * - 좌측 정렬 타이틀 1개 (우측 액션 슬롯은 의도적으로 없음)
  * - 상태바 영역은 safe-area top inset 으로 확보 (루트 Stack 은 headerShown: false)
- * - `userInterfaceStyle: 'automatic'` 이므로 라이트/다크 색상을 함께 정의
+ * - 배경은 화면 배경과 같은 `colors.background` 를 써서 다크모드에서 톤이 갈리지 않게 하고,
+ *   하단 구분선은 두지 않는다.
  */
 
 const CONTENT_HEIGHT = 56;
-
-const PALETTE = {
-  light: {
-    background: '#FFFFFF',
-    title: '#181718',
-    border: 'rgba(24, 23, 24, 0.08)',
-  },
-  dark: {
-    background: '#181718',
-    title: '#F7F7F7',
-    border: 'rgba(247, 247, 247, 0.12)',
-  },
-} as const;
 
 export type TabHeaderProps = {
   /** 좌측에 표시할 탭 타이틀 (예: 홈, 할 일) */
@@ -34,24 +24,20 @@ export type TabHeaderProps = {
 
 export function TabHeader({ title }: TabHeaderProps) {
   const insets = useSafeAreaInsets();
-  const colors = useColorScheme() === 'dark' ? PALETTE.dark : PALETTE.light;
+  const colors = useAppColors();
 
   return (
     <View
-      style={[
-        styles.container,
-        {
-          paddingTop: insets.top,
-          backgroundColor: colors.background,
-          borderBottomColor: colors.border,
-        },
-      ]}>
+      style={{
+        paddingTop: insets.top,
+        backgroundColor: colors.background,
+      }}>
       <View style={styles.content}>
         <Text
           accessibilityRole="header"
           numberOfLines={1}
           maxFontSizeMultiplier={1.4}
-          style={[styles.title, { color: colors.title }]}>
+          style={[styles.title, { color: colors.text }]}>
           {title}
         </Text>
       </View>
@@ -60,9 +46,6 @@ export function TabHeader({ title }: TabHeaderProps) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
   content: {
     height: CONTENT_HEIGHT,
     justifyContent: 'center',

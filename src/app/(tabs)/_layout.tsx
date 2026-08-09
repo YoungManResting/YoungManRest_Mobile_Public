@@ -1,9 +1,9 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { DynamicColorIOS, Platform } from 'react-native';
 
-import { TAB_TITLES } from './_constants';
+import { BRAND } from '@/theme';
 
-const BRAND_COLOR = '#2DA54E';
+import { TAB_TITLES } from './_constants';
 
 /**
  * SDK 57 네이티브 탭바 (expo-router/unstable-native-tabs)
@@ -18,8 +18,8 @@ export default function TabsLayout() {
       tabBarRespectsIMEInsets
       tintColor={
         Platform.OS === 'ios'
-          ? DynamicColorIOS({ light: BRAND_COLOR, dark: '#5FD37F' })
-          : BRAND_COLOR
+          ? DynamicColorIOS({ light: BRAND.green, dark: BRAND.greenOnDark })
+          : BRAND.green
       }>
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Icon

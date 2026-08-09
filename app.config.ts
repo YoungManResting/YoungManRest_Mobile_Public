@@ -29,6 +29,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   scheme: SCHEME,
   userInterfaceStyle: 'automatic',
+  // 루트 뷰(React 트리 밖) 기본 배경. 라이트 기준 순백이며,
+  // 다크 전환 시에는 src/app/_layout.tsx 에서 SystemUI 로 런타임 갱신한다.
+  backgroundColor: '#FFFFFF',
   icon: './src/asset/icon.png',
   primaryColor: BRAND_COLOR,
 
@@ -36,6 +39,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: BUNDLE_ID,
     supportsTablet: false,
     icon: './src/asset/icon.png',
+    backgroundColor: '#FFFFFF',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
     },
@@ -60,6 +64,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-status-bar',
+    // Android 의 userInterfaceStyle / iOS 의 backgroundColor 적용에 필요
+    'expo-system-ui',
     [
       'expo-splash-screen',
       {
