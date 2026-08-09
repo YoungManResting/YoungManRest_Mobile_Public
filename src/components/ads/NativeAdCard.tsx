@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     height: NATIVE_AD_CARD_HEIGHT,
   },
   mediaFrame: {
-    borderRadius: 8,
+    borderRadius: 2,
     height: MEDIA_MAX_HEIGHT,
     overflow: 'hidden',
     width: MEDIA_MAX_WIDTH,
