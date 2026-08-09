@@ -31,7 +31,7 @@ import { useNativeAdColors, type NativeAdColors } from '@/theme';
  * - 라이트 모드: 애플 시스템 기본 회색 (systemGray6, #F2F2F7)
  *
  * 정책상 필수 요소
- * - "AD" 배지 (광고임을 명확히 표기)
+ * - "AD" 배지 (광고임을 명확히 표기) — 카드 좌측 상단 오버레이. AdChoices 와 같은 높이에 둔다.
  * - 아이콘 / 헤드라인 / CTA 를 `NativeAsset` 으로 등록해 클릭이 정상 집계되도록 함
  * - 미디어는 `NativeMediaView` 로만 렌더링
  * - AdChoices 는 SDK 가 카드 우측 상단(= 썸네일 우측 상단)에 직접 그린다
@@ -92,31 +92,42 @@ function NativeAdCardContent({ colors, nativeAd }: { colors: NativeAdColors; nat
 
   return (
     <>
+      {/*
+        "AD" 배지는 SDK 가 그리는 AdChoices 아이콘(카드 우측 상단, 상단 경계에 붙어 렌더링)과
+        같은 높이 대역에 놓기 위해 카드 좌측 상단에 오버레이로 띄운다.
+        (텍스트 흐름에 두면 세로 중앙 정렬된 텍스트 컬럼을 따라 카드 중앙쯤으로 내려간다)
+        광고 클릭 영역을 가로막지 않도록 터치 이벤트는 통과시킨다.
+      */}
+      <View pointerEvents="none" style={styles.badgeOverlay}>
+        <Text maxFontSizeMultiplier={1.1} style={styles.badge}>
+          {AD_BADGE_LABEL}
+        </Text>
+      </View>
+
       <View style={styles.textColumn}>
-        <View style={styles.badgeRow}>
-          <Text maxFontSizeMultiplier={1.1} style={styles.badge}>
-            {AD_BADGE_LABEL}
-          </Text>
-          {iconUrl ? (
-            <NativeAsset assetType={NativeAssetType.ICON}>
-              <Image
-                accessibilityIgnoresInvertColors
-                source={{ uri: iconUrl }}
-                style={[styles.icon, { backgroundColor: colors.media }]}
-              />
-            </NativeAsset>
-          ) : null}
-          {advertiser ? (
-            <NativeAsset assetType={NativeAssetType.ADVERTISER}>
-              <Text
-                maxFontSizeMultiplier={1.1}
-                numberOfLines={1}
-                style={[styles.advertiser, { color: colors.textMuted }]}>
-                {advertiser}
-              </Text>
-            </NativeAsset>
-          ) : null}
-        </View>
+        {iconUrl || advertiser ? (
+          <View style={styles.badgeRow}>
+            {iconUrl ? (
+              <NativeAsset assetType={NativeAssetType.ICON}>
+                <Image
+                  accessibilityIgnoresInvertColors
+                  source={{ uri: iconUrl }}
+                  style={[styles.icon, { backgroundColor: colors.media }]}
+                />
+              </NativeAsset>
+            ) : null}
+            {advertiser ? (
+              <NativeAsset assetType={NativeAssetType.ADVERTISER}>
+                <Text
+                  maxFontSizeMultiplier={1.1}
+                  numberOfLines={1}
+                  style={[styles.advertiser, { color: colors.textMuted }]}>
+                  {advertiser}
+                </Text>
+              </NativeAsset>
+            ) : null}
+          </View>
+        ) : null}
 
         {headline ? (
           <NativeAsset assetType={NativeAssetType.HEADLINE}>
@@ -192,6 +203,14 @@ const styles = StyleSheet.create({
     // 시스템 글자 크기를 키운 경우에도 90 을 넘지 않도록 (텍스트는 maxFontSizeMultiplier 로 제한)
     overflow: 'hidden',
   },
+  badgeOverlay: {
+    // AdChoices(우측 상단)와 같은 높이에 오도록 카드 상단 경계에 붙인다.
+    // 좌측은 라운드 코너(14)를 피해 패딩만큼 들여쓴다.
+    left: CARD_PADDING,
+    position: 'absolute',
+    top: 0,
+    zIndex: 1,
+  },
   badgeRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -199,7 +218,8 @@ const styles = StyleSheet.create({
   },
   badge: {
     backgroundColor: CHIP_BACKGROUND_COLOR,
-    borderRadius: 4,
+    borderBottomLeftRadius: 4,
+    borderBottomRightRadius: 4,
     color: CHIP_TEXT_COLOR,
     fontSize: 10,
     fontWeight: '700',

@@ -44,7 +44,6 @@ const styles = StyleSheet.create({
   },
   // TabHeader 의 좌우 여백(20)과 정렬을 맞춘다
   ad: {
-    marginBottom: 4,
     marginHorizontal: 20,
   },
   content: {
