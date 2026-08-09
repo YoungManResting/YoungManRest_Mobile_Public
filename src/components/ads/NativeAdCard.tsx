@@ -24,13 +24,14 @@ import { useNativeAdColors, type NativeAdColors } from '@/theme';
  * 레이아웃
  * - 세로폭 90 고정 (좌측 텍스트 + 우측 이미지 썸네일의 가로형 컴팩트 카드)
  * - 이미지 크리에이티브만 들어오는 것을 전제로 하며, 미디어 영역은 고정 크기·직각이다.
+ * - CTA 는 썸네일 우측 하단 오버레이("더보기")로 배치한다.
  *
  * 배경색 규칙 (src/theme 의 `nativeAdColors`)
  * - 다크 모드  : 흰색 (#FFFFFF)
  * - 라이트 모드: 애플 시스템 기본 회색 (systemGray6, #F2F2F7)
  *
  * 정책상 필수 요소
- * - "광고" 배지 (광고임을 명확히 표기)
+ * - "AD" 배지 (광고임을 명확히 표기)
  * - 아이콘 / 헤드라인 / CTA 를 `NativeAsset` 으로 등록해 클릭이 정상 집계되도록 함
  * - 미디어는 `NativeMediaView` 로만 렌더링
  * - AdChoices 는 SDK 가 카드 우측 상단(= 썸네일 우측 상단)에 직접 그린다
@@ -46,6 +47,17 @@ const CARD_PADDING = 8;
 const MEDIA_HEIGHT = NATIVE_AD_CARD_HEIGHT - CARD_PADDING * 2;
 const MEDIA_WIDTH = 128;
 const ICON_SIZE = 16;
+/** 광고 표기 배지 문구 (AdMob 정책: 광고임을 명확히 표기) */
+const AD_BADGE_LABEL = 'AD';
+/** CTA 표기 문구 — 실제 광고의 CTA 문구 대신 통일된 카피를 쓴다 */
+const CALL_TO_ACTION_LABEL = '더보기';
+/**
+ * "광고" 배지와 "더보기" 칩이 공유하는 반투명 검정 배경.
+ * 배지는 밝은 카드 면 위에, 칩은 이미지 위에 올라가므로 흰 글자 가독성을 위해 0.55 를 쓴다.
+ * (0.4 는 흰 배경 위에서 대비가 3:1 미만으로 떨어진다)
+ */
+const CHIP_BACKGROUND_COLOR = 'rgba(0, 0, 0, 0.55)';
+const CHIP_TEXT_COLOR = '#FFFFFF';
 
 export type NativeAdCardProps = {
   /** 기본값: 플랫폼별 네이티브 광고 단위 ID (개발 빌드는 TestIds.NATIVE) */
@@ -82,10 +94,8 @@ function NativeAdCardContent({ colors, nativeAd }: { colors: NativeAdColors; nat
     <>
       <View style={styles.textColumn}>
         <View style={styles.badgeRow}>
-          <Text
-            maxFontSizeMultiplier={1.1}
-            style={[styles.badge, { backgroundColor: colors.ctaBackground, color: colors.ctaText }]}>
-            광고
+          <Text maxFontSizeMultiplier={1.1} style={styles.badge}>
+            {AD_BADGE_LABEL}
           </Text>
           {iconUrl ? (
             <NativeAsset assetType={NativeAssetType.ICON}>
@@ -120,13 +130,14 @@ function NativeAdCardContent({ colors, nativeAd }: { colors: NativeAdColors; nat
           </NativeAsset>
         ) : null}
 
-        {callToAction ? (
+        {/* 미디어가 없으면 오버레이를 올릴 곳이 없으므로 텍스트 링크로 대체한다 */}
+        {callToAction && !hasMedia ? (
           <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
             <Text
               maxFontSizeMultiplier={1.1}
               numberOfLines={1}
-              style={[styles.callToAction, { color: colors.ctaBackground }]}>
-              {callToAction}
+              style={[styles.callToActionLink, { color: colors.ctaBackground }]}>
+              {CALL_TO_ACTION_LABEL}
             </Text>
           </NativeAsset>
         ) : null}
@@ -135,6 +146,15 @@ function NativeAdCardContent({ colors, nativeAd }: { colors: NativeAdColors; nat
       {hasMedia ? (
         <View style={[styles.mediaFrame, { backgroundColor: colors.media }]}>
           <NativeMediaView resizeMode="cover" style={styles.media} />
+          {callToAction ? (
+            <View pointerEvents="box-none" style={styles.mediaFooterOverlay}>
+              <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
+                <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={styles.callToActionChip}>
+                  {CALL_TO_ACTION_LABEL}
+                </Text>
+              </NativeAsset>
+            </View>
+          ) : null}
         </View>
       ) : null}
     </>
@@ -178,7 +198,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   badge: {
+    backgroundColor: CHIP_BACKGROUND_COLOR,
     borderRadius: 4,
+    color: CHIP_TEXT_COLOR,
     fontSize: 10,
     fontWeight: '700',
     lineHeight: 14,
@@ -201,9 +223,27 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     lineHeight: 16,
   },
-  callToAction: {
+  callToActionLink: {
     fontSize: 12,
     fontWeight: '700',
     lineHeight: 16,
+  },
+  /** 썸네일 우측 하단 오버레이 (AdChoices 는 우측 상단이라 겹치지 않는다) */
+  mediaFooterOverlay: {
+    alignItems: 'flex-end',
+    bottom: 4,
+    position: 'absolute',
+    right: 4,
+  },
+  callToActionChip: {
+    backgroundColor: CHIP_BACKGROUND_COLOR,
+    borderRadius: 10,
+    color: CHIP_TEXT_COLOR,
+    fontSize: 12,
+    fontWeight: '700',
+    lineHeight: 16,
+    overflow: 'hidden',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
 });
