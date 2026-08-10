@@ -144,6 +144,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-status-bar',
+    'expo-web-browser',
     // Android 의 userInterfaceStyle / iOS 의 backgroundColor 적용에 필요
     'expo-system-ui',
     [

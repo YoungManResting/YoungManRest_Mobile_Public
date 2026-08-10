@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import * as WebBrowser from 'expo-web-browser';
 import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 
 import { AuthLandingLayout } from '@/components/auth/AuthLandingLayout';
@@ -6,12 +7,19 @@ import { AuthLandingLayout } from '@/components/auth/AuthLandingLayout';
 /**
  * 인증 진입 화면.
  *
- * 실제 인증 흐름이 준비되면 handleContinue 에서 OAuth 세션을 시작하고,
- * 성공한 인증 상태에 따라 루트 Stack.Protected 가 (tabs) 화면을 열도록 연결한다.
+ * 계속하기 버튼에서 시스템 인증 브라우저로 로그인 페이지를 연다.
  */
 export default function LoginScreen() {
-  const handleContinue = () => {
-    Alert.alert('로그인 준비 중', '인증 기능을 연결한 뒤 계속하기 버튼을 사용할 수 있습니다.');
+  const handleContinue = async () => {
+    const apiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
+
+    if (!apiBaseUrl) {
+      Alert.alert('로그인 페이지를 열 수 없습니다', 'API 주소가 설정되지 않았습니다.');
+      return;
+    }
+
+    const loginUrl = `${apiBaseUrl.replace(/\/+$/, '')}/webview/login`;
+    await WebBrowser.openAuthSessionAsync(loginUrl);
   };
 
   return (
