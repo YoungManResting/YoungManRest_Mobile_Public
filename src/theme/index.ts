@@ -96,7 +96,7 @@ export function nativeAdColors(isDark: boolean): NativeAdColors {
   return {
     surface: isDark ? '#FFFFFF' : APPLE_SYSTEM_GRAY_6,
     media: isDark ? APPLE_SYSTEM_GRAY_6 : '#E5E5EA',
-    text: BRAND.ink,
+    text: '#4D4D4D',
     textMuted: 'rgba(24, 23, 24, 0.55)',
     border: 'rgba(24, 23, 24, 0.10)',
     ctaBackground: BRAND.green,
