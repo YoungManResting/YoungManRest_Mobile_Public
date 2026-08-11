@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initializeAdMob } from '@/ads/admob';
 import { AuthLandingLayout } from '@/components/auth/AuthLandingLayout';
 import { appColors, navigationTheme } from '@/theme';
+import { SessionProvider, useSession } from '@/auth/session';
 
 export const unstable_settings = {
   // 인증 기능이 연결되기 전까지 로그인 화면을 앱의 시작점으로 사용한다.
@@ -19,9 +20,19 @@ export const unstable_settings = {
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <SessionProvider>
+      <AuthenticatedRootLayout />
+    </SessionProvider>
+  );
+}
+
+function AuthenticatedRootLayout() {
   const isDark = useColorScheme() === 'dark';
   const colors = appColors(isDark);
+  const { user, loading } = useSession();
   const [isSplashVisible, setIsSplashVisible] = useState(true);
+  const [rootReady, setRootReady] = useState(false);
   const splashOpacity = useRef(new Animated.Value(1)).current;
   const didStartSplashExit = useRef(false);
 
@@ -37,11 +48,8 @@ export default function RootLayout() {
     SystemUI.setBackgroundColorAsync(colors.background);
   }, [colors.background]);
 
-  const handleRootLayout = useCallback(() => {
-    if (didStartSplashExit.current) {
-      return;
-    }
-
+  useEffect(() => {
+    if (!rootReady || loading || didStartSplashExit.current) return;
     didStartSplashExit.current = true;
     SplashScreen.hide();
 
@@ -52,7 +60,11 @@ export default function RootLayout() {
     }).start(() => {
       setIsSplashVisible(false);
     });
-  }, [splashOpacity]);
+  }, [loading, rootReady, splashOpacity]);
+
+  const handleRootLayout = useCallback(() => {
+    setRootReady(true);
+  }, []);
 
   return (
     <GestureHandlerRootView
@@ -66,12 +78,13 @@ export default function RootLayout() {
             headerShown: false,
             contentStyle: { backgroundColor: colors.background },
           }}>
-          {/* 로그인 및 회원가입 화면 */}
-          <Stack.Screen name="(auth)" />
-          {/* 탭 셸: 앱의 기본 화면 */}
-          <Stack.Screen name="(tabs)" />
-          {/* 탭 위로 push 되는 상세/하위 화면들 */}
-          <Stack.Screen name="(stacks)" />
+          <Stack.Protected guard={!user}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
+          <Stack.Protected guard={Boolean(user)}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="(stacks)" />
+          </Stack.Protected>
         </Stack>
       </ThemeProvider>
 

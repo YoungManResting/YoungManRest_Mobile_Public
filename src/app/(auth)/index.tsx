@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
-import * as WebBrowser from 'expo-web-browser';
 import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 
+import { useSession } from '@/auth/session';
 import { AuthLandingLayout } from '@/components/auth/AuthLandingLayout';
 
 /**
@@ -10,16 +10,17 @@ import { AuthLandingLayout } from '@/components/auth/AuthLandingLayout';
  * 계속하기 버튼에서 시스템 인증 브라우저로 로그인 페이지를 연다.
  */
 export default function LoginScreen() {
+  const { signIn } = useSession();
+
   const handleContinue = async () => {
-    const webBaseUrl = process.env.EXPO_PUBLIC_WEB_BASE_URL;
-
-    if (!webBaseUrl) {
-      Alert.alert('로그인 페이지를 열 수 없습니다', '웹 주소가 설정되지 않았습니다.');
-      return;
+    try {
+      await signIn();
+    } catch (error) {
+      Alert.alert(
+        '로그인할 수 없습니다',
+        error instanceof Error ? error.message : '잠시 후 다시 시도해 주세요.',
+      );
     }
-
-    const loginUrl = `${webBaseUrl.replace(/\/+$/, '')}/webview/login`;
-    await WebBrowser.openAuthSessionAsync(loginUrl);
   };
 
   return (

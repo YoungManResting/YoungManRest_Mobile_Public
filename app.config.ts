@@ -145,6 +145,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-status-bar',
     'expo-web-browser',
+    'expo-secure-store',
     // Android 의 userInterfaceStyle / iOS 의 backgroundColor 적용에 필요
     'expo-system-ui',
     [
