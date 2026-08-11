@@ -29,13 +29,15 @@ async function authenticatedFetch(path: string, init?: RequestInit) {
   if (!sessionToken) {
     throw new Error('로그인이 필요합니다.');
   }
-  return fetch(`${apiBaseUrl()}${path}`, {
+  const response = await fetch(`${apiBaseUrl()}${path}`, {
     ...init,
     headers: {
       ...init?.headers,
       [SESSION_HEADER]: sessionToken,
     },
   });
+  if (response.status === 401) await clearSession();
+  return response;
 }
 
 export async function restoreCurrentUser(): Promise<CurrentUser | null> {
