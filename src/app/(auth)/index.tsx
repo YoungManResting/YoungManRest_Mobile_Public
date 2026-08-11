@@ -11,14 +11,14 @@ import { AuthLandingLayout } from '@/components/auth/AuthLandingLayout';
  */
 export default function LoginScreen() {
   const handleContinue = async () => {
-    const apiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
+    const webBaseUrl = process.env.EXPO_PUBLIC_WEB_BASE_URL;
 
-    if (!apiBaseUrl) {
-      Alert.alert('로그인 페이지를 열 수 없습니다', 'API 주소가 설정되지 않았습니다.');
+    if (!webBaseUrl) {
+      Alert.alert('로그인 페이지를 열 수 없습니다', '웹 주소가 설정되지 않았습니다.');
       return;
     }
 
-    const loginUrl = `${apiBaseUrl.replace(/\/+$/, '')}/webview/login`;
+    const loginUrl = `${webBaseUrl.replace(/\/+$/, '')}/webview/login`;
     await WebBrowser.openAuthSessionAsync(loginUrl);
   };
 
