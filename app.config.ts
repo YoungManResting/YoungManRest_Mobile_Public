@@ -109,6 +109,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     icon: './src/asset/icon.png',
     backgroundColor: '#FFFFFF',
     infoPlist: {
+      GADNativeAdValidatorEnabled: false,
       ITSAppUsesNonExemptEncryption: false,
       // Expo Dev Client가 LAN의 Metro(`http://<local-ip>:8081`)에서 JS bundle을
       // 내려받을 수 있도록 development 빌드에서만 ATS를 완화한다.
