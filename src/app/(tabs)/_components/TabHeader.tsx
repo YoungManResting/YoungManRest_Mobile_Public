@@ -15,7 +15,7 @@ import { useAppColors } from '@/theme';
  *   하단 구분선은 두지 않는다.
  */
 
-const CONTENT_HEIGHT = 56;
+const CONTENT_HEIGHT = 50;
 
 export type TabHeaderProps = {
   /** 좌측에 표시할 탭 타이틀 (예: 홈, 할 일) */
