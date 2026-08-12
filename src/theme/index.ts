@@ -21,11 +21,19 @@ export const BRAND = {
   ink: '#181718',
 } as const;
 
+/** iOS 시스템 기본 회색(라이트) — systemGray6 / systemGroupedBackground 와 동일한 값. */
+export const APPLE_SYSTEM_GRAY_6 = '#F2F2F7';
+
 export type AppColors = {
   /** 화면 기본 배경 — 라이트는 시스템 회색이 아닌 순백(#FFFFFF) */
   background: string;
   /** 헤더·카드 등 배경 위에 올라가는 면 */
   surface: string;
+  /**
+   * 배경과 대비되는 그룹 면 — 설정 목록처럼 여러 행을 하나로 감싸는 카드에 쓴다.
+   * 라이트 배경이 순백이라 `surface` 로는 구분이 되지 않으므로 한 단계 눌린 색을 쓴다.
+   */
+  surfaceMuted: string;
   /** 기본 텍스트 */
   text: string;
   /** 보조 텍스트 */
@@ -41,6 +49,7 @@ export type AppColors = {
 export const lightColors: AppColors = {
   background: '#FFFFFF',
   surface: '#FFFFFF',
+  surfaceMuted: APPLE_SYSTEM_GRAY_6,
   text: BRAND.ink,
   textMuted: 'rgba(24, 23, 24, 0.55)',
   border: 'rgba(24, 23, 24, 0.08)',
@@ -51,6 +60,7 @@ export const lightColors: AppColors = {
 export const darkColors: AppColors = {
   background: BRAND.ink,
   surface: '#201F20',
+  surfaceMuted: '#262526',
   text: '#F7F7F7',
   textMuted: 'rgba(247, 247, 247, 0.6)',
   border: 'rgba(247, 247, 247, 0.12)',
@@ -61,9 +71,6 @@ export const darkColors: AppColors = {
 export function appColors(isDark: boolean): AppColors {
   return isDark ? darkColors : lightColors;
 }
-
-/** iOS 시스템 기본 회색(라이트) — systemGray6 / systemGroupedBackground 와 동일한 값. */
-export const APPLE_SYSTEM_GRAY_6 = '#F2F2F7';
 
 export type NativeAdColors = {
   /** 광고 카드 면 */
