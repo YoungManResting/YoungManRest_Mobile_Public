@@ -29,7 +29,7 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{TAB_TITLES.home}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="todo">
+      <NativeTabs.Trigger name="todo" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'checkmark.circle', selected: 'checkmark.circle.fill' }}
           md={{ default: 'check_circle', selected: 'task_alt' }}

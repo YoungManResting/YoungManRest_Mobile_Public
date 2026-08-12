@@ -5,6 +5,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { initializeAdMob } from '@/ads/admob';
 import { AuthLandingLayout } from '@/components/auth/AuthLandingLayout';
@@ -70,33 +71,35 @@ function AuthenticatedRootLayout() {
     <GestureHandlerRootView
       onLayout={handleRootLayout}
       style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* 이 아래 모든 레이아웃(스택 헤더, 화면 배경)이 이 테마를 따른다 */}
-      <ThemeProvider value={navigationTheme(isDark)}>
-        <StatusBar hidden={isSplashVisible} style="auto" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}>
-          <Stack.Protected guard={!user}>
-            <Stack.Screen name="(auth)" />
-          </Stack.Protected>
-          <Stack.Protected guard={Boolean(user)}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="(stacks)" />
-          </Stack.Protected>
-        </Stack>
-      </ThemeProvider>
+      <KeyboardProvider preserveEdgeToEdge>
+        {/* 이 아래 모든 레이아웃(스택 헤더, 화면 배경)이 이 테마를 따른다 */}
+        <ThemeProvider value={navigationTheme(isDark)}>
+          <StatusBar hidden={isSplashVisible} style="auto" />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+            }}>
+            <Stack.Protected guard={!user}>
+              <Stack.Screen name="(auth)" />
+            </Stack.Protected>
+            <Stack.Protected guard={Boolean(user)}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="(stacks)" />
+            </Stack.Protected>
+          </Stack>
+        </ThemeProvider>
 
-      {isSplashVisible ? (
-        <Animated.View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={[styles.splash, { opacity: splashOpacity }]}>
-          <AuthLandingLayout />
-        </Animated.View>
-      ) : null}
+        {isSplashVisible ? (
+          <Animated.View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+            style={[styles.splash, { opacity: splashOpacity }]}>
+            <AuthLandingLayout />
+          </Animated.View>
+        ) : null}
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

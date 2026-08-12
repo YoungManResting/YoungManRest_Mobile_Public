@@ -93,7 +93,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: APP_NAME,
   slug: 'rested',
-  version: '1.0.0',
+  version: '8.2026.001',
   orientation: 'portrait',
   scheme: SCHEME,
   userInterfaceStyle: 'automatic',
