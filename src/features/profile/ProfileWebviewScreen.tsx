@@ -6,7 +6,8 @@ import { WebView, type WebViewNavigation } from 'react-native-webview';
 
 import { useAppColors } from '@/theme';
 
-import { profileWebviewUrl, webBaseUrl, type ProfileWebviewSlug } from './webview-pages';
+import { ProfileWebviewFallback } from './ProfileWebviewFallback';
+import { profileWebviewUrl, webOrigin, type ProfileWebviewSlug } from './webview-pages';
 
 /**
  * 내 정보 탭에서 여는 웹 페이지 뷰어.
@@ -29,7 +30,7 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
   const [failed, setFailed] = useState(false);
 
   const url = profileWebviewUrl(slug);
-  const base = webBaseUrl();
+  const origin = webOrigin();
 
   const retry = useCallback(() => {
     setFailed(false);
@@ -41,19 +42,13 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
   const shouldLoadInWebView = useCallback(
     (request: WebViewNavigation) => {
       const target = request.url;
-      if (!base || target === 'about:blank') return true;
-      if (target.startsWith(base)) return true;
+      if (!origin || target === 'about:blank' || target.startsWith(origin)) return true;
 
-      if (/^https?:\/\//.test(target)) {
-        // 외부 사이트는 시스템 브라우저로
-        Linking.openURL(target).catch(() => undefined);
-        return false;
-      }
-      // mailto:, tel:, intent: 등은 해당 앱으로
+      // 외부 사이트는 시스템 브라우저로, mailto:/tel:/intent: 등은 해당 앱으로 넘긴다
       Linking.openURL(target).catch(() => undefined);
       return false;
     },
-    [base]
+    [origin]
   );
 
   if (!url) {
@@ -75,7 +70,8 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
         style={[styles.webview, { backgroundColor: colors.background }]}
         // 배경이 흰색으로 깜빡이지 않도록 테마 배경을 그대로 쓴다
         containerStyle={{ backgroundColor: colors.background }}
-        originWhitelist={base ? [`${base}/*`] : ['about:blank']}
+        // origin 만 넣어야 한다 — 경로를 붙이면 모든 요청이 시스템 브라우저로 새어 나간다
+        originWhitelist={origin ? [origin] : []}
         onShouldStartLoadWithRequest={shouldLoadInWebView}
         onLoadStart={() => setLoading(true)}
         onLoadEnd={() => setLoading(false)}
@@ -117,30 +113,9 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
   );
 }
 
-function Message({
-  text,
-  backgroundColor,
-  textColor,
-}: {
-  text: string;
-  backgroundColor: string;
-  textColor: string;
-}) {
-  return (
-    <View style={[styles.container, styles.center, { backgroundColor }]}>
-      <Text style={[styles.message, { color: textColor }]}>{text}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  center: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
   },
   webview: {
     flex: 1,
