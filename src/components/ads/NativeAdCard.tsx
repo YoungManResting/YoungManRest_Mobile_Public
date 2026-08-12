@@ -16,7 +16,7 @@ import {
 } from 'react-native-google-mobile-ads';
 
 import { useNativeAd } from '@/ads/use-native-ad';
-import { useNativeAdColors, type NativeAdColors } from '@/theme';
+import { CARD_BORDER_RADIUS, useNativeAdColors, type NativeAdColors } from '@/theme';
 
 /**
  * Google AdMob 네이티브 광고 공통 컴포넌트.
@@ -44,7 +44,6 @@ export const NATIVE_AD_CARD_HEIGHT = 90;
 
 const CARD_PADDING = 8;
 const CARD_RIGHT_PADDING = 12;
-const CARD_BORDER_RADIUS = 8;
 const MEDIA_SCALE = 0.9;
 /**
  * 100pt 카드에서 150×84pt 영역을 쓰는 iOS 레이아웃을 현재 90pt 카드의

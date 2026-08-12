@@ -12,11 +12,6 @@ import { AuthLandingLayout } from '@/components/auth/AuthLandingLayout';
 import { appColors, navigationTheme } from '@/theme';
 import { SessionProvider, useSession } from '@/auth/session';
 
-export const unstable_settings = {
-  // 인증 기능이 연결되기 전까지 로그인 화면을 앱의 시작점으로 사용한다.
-  initialRouteName: '(auth)',
-};
-
 // 첫 React 프레임이 준비될 때까지 네이티브 스플래시를 유지한다.
 SplashScreen.preventAutoHideAsync();
 
@@ -75,19 +70,26 @@ function AuthenticatedRootLayout() {
         {/* 이 아래 모든 레이아웃(스택 헤더, 화면 배경)이 이 테마를 따른다 */}
         <ThemeProvider value={navigationTheme(isDark)}>
           <StatusBar hidden={isSplashVisible} style="auto" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.background },
-            }}>
-            <Stack.Protected guard={!user}>
-              <Stack.Screen name="(auth)" />
-            </Stack.Protected>
-            <Stack.Protected guard={Boolean(user)}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="(stacks)" />
-            </Stack.Protected>
-          </Stack>
+          {/*
+            Expo Router 권장 인증 흐름: 세션 복원이 끝난 뒤에만 네비게이터를 만든다.
+            따라서 로그인 사용자가 (auth)를 잠시 마운트했다가 (tabs)로 전환하는 일이 없고,
+            비로그인 사용자는 인증 화면을, 로그인 사용자는 홈 탭을 첫 화면으로 바로 받는다.
+          */}
+          {!loading ? (
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.background },
+              }}>
+              <Stack.Protected guard={!user}>
+                <Stack.Screen name="(auth)" />
+              </Stack.Protected>
+              <Stack.Protected guard={Boolean(user)}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="(stacks)" />
+              </Stack.Protected>
+            </Stack>
+          ) : null}
         </ThemeProvider>
 
         {isSplashVisible ? (

@@ -24,6 +24,9 @@ export const BRAND = {
 /** iOS 시스템 기본 회색(라이트) — systemGray6 / systemGroupedBackground 와 동일한 값. */
 export const APPLE_SYSTEM_GRAY_6 = '#F2F2F7';
 
+/** 메인 콘텐츠 카드의 공통 외곽 모서리. 네이티브 광고와 섹션 카드를 같은 리듬으로 맞춘다. */
+export const CARD_BORDER_RADIUS = 8;
+
 export type AppColors = {
   /** 화면 기본 배경 — 라이트는 시스템 회색이 아닌 순백(#FFFFFF) */
   background: string;

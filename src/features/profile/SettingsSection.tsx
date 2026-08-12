@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
-import { useAppColors } from '@/theme';
+import { CARD_BORDER_RADIUS, useAppColors } from '@/theme';
 
 /**
  * 설정 목록의 한 섹션. SwiftUI `Section`(insetGrouped List) 의 형태를 RN 프리미티브로 재현한다.
@@ -51,7 +51,7 @@ export function SettingsSection({ title, footer, children }: SettingsSectionProp
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 18,
+    borderRadius: CARD_BORDER_RADIUS,
     // 행의 눌림 배경이 라운드 밖으로 삐져나오지 않게 한다
     overflow: 'hidden',
     paddingBottom: 8,
