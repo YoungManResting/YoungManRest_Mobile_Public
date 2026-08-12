@@ -15,8 +15,8 @@ import { loadNativeAd } from './native-ad-request';
  *   (새 광고가 커밋된 뒤 정리되도록 effect cleanup 을 사용한다)
  */
 
-/** 이 시간이 지난 광고는 다음 포커스 때 새 광고로 교체한다 (AdMob 권장 갱신 주기는 60초 이상) */
-const NATIVE_AD_STALE_AFTER_MS = 5 * 60 * 1000;
+/** Google 권장: 캐시한 네이티브 광고는 1시간 후 폐기하고 새로 로드한다. */
+const NATIVE_AD_STALE_AFTER_MS = 60 * 60 * 1000;
 
 /** 로드 실패(주로 no-fill) 시 재시도 지연. 배열 길이만큼만 재시도한다. */
 const NATIVE_AD_RETRY_DELAYS_MS = [5_000, 15_000, 45_000] as const;
