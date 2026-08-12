@@ -20,18 +20,22 @@ import { StackContentInsetProvider } from '@/components/navigation/StackContentL
 export default function StacksLayout() {
   const blurTargetRef = useRef<View | null>(null);
   const insets = useSafeAreaInsets();
+  const contentTopInset = insets.top + STACK_HEADER_CONTENT_HEIGHT;
 
   return (
     <Stack
       screenOptions={{
         header: ({ navigation }) => (
-          <StackHeader blurTarget={blurTargetRef} onBack={navigation.goBack} />
+          <StackHeader
+            blurTarget={blurTargetRef}
+            onBack={navigation.goBack}
+            safeAreaTop={insets.top}
+          />
         ),
-        headerShadowVisible: false,
         headerTransparent: true,
       }}
       screenLayout={({ children }) => (
-        <StackContentInsetProvider topInset={insets.top + STACK_HEADER_CONTENT_HEIGHT}>
+        <StackContentInsetProvider topInset={contentTopInset}>
           <BlurTargetView ref={blurTargetRef} style={styles.screen}>
             {children}
           </BlurTargetView>

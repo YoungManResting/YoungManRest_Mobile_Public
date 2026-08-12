@@ -3,7 +3,6 @@ import { BlurView } from 'expo-blur';
 import { useTheme } from 'expo-router';
 import type { RefObject } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppColors } from '@/theme';
 
@@ -18,19 +17,19 @@ const BACK_ICON = Icon.select({
 export type StackHeaderProps = {
   blurTarget: RefObject<View | null>;
   onBack: () => void;
+  safeAreaTop: number;
 };
 
 /** `(stacks)` 화면에서 공통으로 사용하는 무제목 edge-to-edge 헤더. */
-export function StackHeader({ blurTarget, onBack }: StackHeaderProps) {
-  const insets = useSafeAreaInsets();
+export function StackHeader({ blurTarget, onBack, safeAreaTop }: StackHeaderProps) {
   const colors = useAppColors();
   const isDark = useTheme().dark;
 
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.header, { height: insets.top + STACK_HEADER_CONTENT_HEIGHT }]}>
-      <View pointerEvents="box-none" style={[styles.content, { marginTop: insets.top }]}>
+      style={[styles.header, { height: safeAreaTop + STACK_HEADER_CONTENT_HEIGHT }]}>
+      <View pointerEvents="box-none" style={[styles.content, { marginTop: safeAreaTop }]}>
         <Pressable
           accessibilityHint="이전 화면으로 이동합니다"
           accessibilityLabel="뒤로가기"

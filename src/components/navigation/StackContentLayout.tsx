@@ -3,7 +3,7 @@ import { StyleSheet, View, type ViewProps } from 'react-native';
 
 const StackContentTopInsetContext = createContext(0);
 
-export type StackContentInsetProviderProps = PropsWithChildren<{
+type StackContentInsetProviderProps = PropsWithChildren<{
   topInset: number;
 }>;
 
@@ -22,7 +22,7 @@ export function StackContentInsetProvider({
 export function StackScreen({ style, ...props }: ViewProps) {
   const topInset = useStackContentTopInset();
 
-  return <View {...props} style={[styles.screen, { paddingTop: topInset }, style]} />;
+  return <View {...props} style={[styles.screen, style, { paddingTop: topInset }]} />;
 }
 
 /** ScrollView·WebView 내부의 최초 콘텐츠 위치에 적용할 공통 상단 inset. */

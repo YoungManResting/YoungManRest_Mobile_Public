@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { StackScreen } from '@/components/navigation/StackContentLayout';
 import { useAppColors } from '@/theme';
@@ -15,10 +15,8 @@ export function ProfileWebviewFallback({
   const colors = useAppColors();
 
   return (
-    <StackScreen style={{ backgroundColor: colors.background }}>
-      <View style={styles.container}>
-        <Text style={[styles.message, { color: colors.textMuted }]}>{text}</Text>
-      </View>
+    <StackScreen style={[styles.container, { backgroundColor: colors.background }]}>
+      <Text style={[styles.message, { color: colors.textMuted }]}>{text}</Text>
     </StackScreen>
   );
 }
@@ -28,7 +26,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    padding: 24,
+    paddingBottom: 24,
+    paddingHorizontal: 24,
   },
   message: {
     fontSize: 15,
