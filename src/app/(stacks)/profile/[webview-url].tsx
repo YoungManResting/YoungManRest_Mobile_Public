@@ -1,8 +1,7 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 import { ProfileWebviewScreen } from '@/features/profile/ProfileWebviewScreen';
 import {
-  PROFILE_WEBVIEW_PAGES,
   WEBVIEW_PARAM,
   isProfileWebviewSlug,
 } from '@/features/profile/webview-pages';
@@ -19,18 +18,8 @@ export default function ProfileWebviewRoute() {
   const slug = params[WEBVIEW_PARAM];
 
   if (!isProfileWebviewSlug(slug)) {
-    return (
-      <>
-        <Stack.Screen options={{ title: '' }} />
-        <ProfileWebviewFallback />
-      </>
-    );
+    return <ProfileWebviewFallback />;
   }
 
-  return (
-    <>
-      <Stack.Screen options={{ title: PROFILE_WEBVIEW_PAGES[slug].title }} />
-      <ProfileWebviewScreen slug={slug} />
-    </>
-  );
+  return <ProfileWebviewScreen slug={slug} />;
 }

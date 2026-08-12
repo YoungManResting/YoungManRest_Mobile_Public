@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { StackScreen } from '@/components/navigation/StackContentLayout';
 import { useAppColors } from '@/theme';
 
 /** 웹뷰를 띄울 수 없을 때(알 수 없는 경로, 웹 주소 미설정) 대신 보여주는 안내 화면. */
@@ -14,9 +15,11 @@ export function ProfileWebviewFallback({
   const colors = useAppColors();
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <Text style={[styles.message, { color: colors.textMuted }]}>{text}</Text>
-    </View>
+    <StackScreen style={{ backgroundColor: colors.background }}>
+      <View style={styles.container}>
+        <Text style={[styles.message, { color: colors.textMuted }]}>{text}</Text>
+      </View>
+    </StackScreen>
   );
 }
 

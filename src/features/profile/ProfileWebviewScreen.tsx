@@ -1,9 +1,10 @@
 import * as Linking from 'expo-linking';
-import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 
+import { useStackContentTopInset } from '@/components/navigation/StackContentLayout';
 import { useAppColors } from '@/theme';
 
 import { ProfileWebviewFallback } from './ProfileWebviewFallback';
@@ -25,12 +26,17 @@ export type ProfileWebviewScreenProps = {
 
 export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
   const colors = useAppColors();
+  const topContentInset = useStackContentTopInset();
   const webViewRef = useRef<WebView>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
   const url = profileWebviewUrl(slug);
   const origin = webOrigin();
+  const androidTopInsetScript = useMemo(
+    () => createAndroidTopInsetScript(topContentInset),
+    [topContentInset]
+  );
 
   const retry = useCallback(() => {
     setFailed(false);
@@ -68,6 +74,13 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
         ref={webViewRef}
         source={{ uri: url }}
         style={[styles.webview, { backgroundColor: colors.background }]}
+        automaticallyAdjustContentInsets={false}
+        contentInset={Platform.OS === 'ios' ? { top: topContentInset } : undefined}
+        contentInsetAdjustmentBehavior="never"
+        injectedJavaScript={Platform.OS === 'android' ? androidTopInsetScript : undefined}
+        injectedJavaScriptBeforeContentLoaded={
+          Platform.OS === 'android' ? androidTopInsetScript : undefined
+        }
         // 배경이 흰색으로 깜빡이지 않도록 테마 배경을 그대로 쓴다
         containerStyle={{ backgroundColor: colors.background }}
         // origin 만 넣어야 한다 — 경로를 붙이면 모든 요청이 시스템 브라우저로 새어 나간다
@@ -111,6 +124,35 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
       ) : null}
     </SafeAreaView>
   );
+}
+
+function createAndroidTopInsetScript(topInset: number) {
+  const inset = Math.ceil(topInset);
+
+  return `
+    (function () {
+      var spacerId = 'rested-native-stack-top-inset';
+      var applyInset = function () {
+        if (!document.body) return;
+        var spacer = document.getElementById(spacerId);
+        if (!spacer) {
+          spacer = document.createElement('div');
+          spacer.id = spacerId;
+          spacer.setAttribute('aria-hidden', 'true');
+          document.body.insertBefore(spacer, document.body.firstChild);
+        }
+        spacer.style.cssText =
+          'display:block;width:100%;height:${inset}px;min-height:${inset}px;flex:0 0 ${inset}px;pointer-events:none;';
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyInset, { once: true });
+      } else {
+        applyInset();
+      }
+    })();
+    true;
+  `;
 }
 
 const styles = StyleSheet.create({
