@@ -52,10 +52,15 @@ export function webOrigin(): string | null {
   }
 }
 
+/** 웹뷰에 로드할 웹 서비스 내부 경로의 절대 주소 */
+export function webviewUrl(path: string): string | null {
+  const origin = webOrigin();
+  return origin ? `${origin}${path}` : null;
+}
+
 /** 웹뷰에 로드할 절대 주소 */
 export function profileWebviewUrl(slug: ProfileWebviewSlug): string | null {
-  const origin = webOrigin();
-  return origin ? `${origin}${PROFILE_WEBVIEW_PAGES[slug].path}` : null;
+  return webviewUrl(PROFILE_WEBVIEW_PAGES[slug].path);
 }
 
 /** `router.push()` 에 넘기는 링크 — 라우트 경로를 한곳에서만 알게 한다. */

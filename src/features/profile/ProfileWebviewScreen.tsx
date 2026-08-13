@@ -1,10 +1,14 @@
 import * as Linking from 'expo-linking';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-screens/experimental';
-import { WebView, type WebViewNavigation } from 'react-native-webview';
+import {
+  WebView,
+  type WebViewNavigation,
+} from 'react-native-webview';
 
 import { useStackContentTopInset } from '@/components/navigation/StackContentLayout';
+import { webviewSessionHeaders } from '@/auth/api';
 import { useAppColors } from '@/theme';
 
 import { ProfileWebviewFallback } from './ProfileWebviewFallback';
@@ -24,18 +28,23 @@ export type ProfileWebviewScreenProps = {
   slug: ProfileWebviewSlug;
 };
 
+export type WebviewScreenProps = {
+  url: string | null;
+};
+
 export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
+  return <WebviewScreen url={profileWebviewUrl(slug)} />;
+}
+
+/** 같은 서비스 origin의 페이지를 앱 안에서 표시하는 공통 웹뷰. */
+export function WebviewScreen({ url }: WebviewScreenProps) {
   const colors = useAppColors();
   const topContentInset = useStackContentTopInset();
   const webViewRef = useRef<WebView>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
-  const url = profileWebviewUrl(slug);
   const origin = webOrigin();
-  const androidTopInsetScript =
-    Platform.OS === 'android' ? createAndroidTopInsetScript(topContentInset) : undefined;
-
   const retry = useCallback(() => {
     setFailed(false);
     setLoading(true);
@@ -63,6 +72,16 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
     );
   }
 
+  const source = useMemo(() => {
+    const sessionHeaders = webviewSessionHeaders();
+    return sessionHeaders
+      ? {
+          uri: webviewSessionUrl(url, origin),
+          headers: sessionHeaders,
+        }
+      : { uri: url };
+  }, [origin, url]);
+
   return (
     <SafeAreaView
       edges={{ bottom: true }}
@@ -70,12 +89,14 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
       style={[styles.container, { backgroundColor: colors.background }]}>
       <WebView
         ref={webViewRef}
-        source={{ uri: url }}
+        source={source}
         style={[styles.webview, { backgroundColor: colors.background }]}
         automaticallyAdjustContentInsets={false}
         contentInset={Platform.OS === 'ios' ? { top: topContentInset } : undefined}
         contentInsetAdjustmentBehavior="never"
-        injectedJavaScript={androidTopInsetScript}
+        injectedJavaScript={
+          Platform.OS === 'android' ? createAndroidTopInsetScript(topContentInset) : undefined
+        }
         // 배경이 흰색으로 깜빡이지 않도록 테마 배경을 그대로 쓴다
         containerStyle={{ backgroundColor: colors.background }}
         // origin 만 넣어야 한다 — 경로를 붙이면 모든 요청이 시스템 브라우저로 새어 나간다
@@ -119,6 +140,14 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
       ) : null}
     </SafeAreaView>
   );
+}
+
+function webviewSessionUrl(url: string, origin: string | null) {
+  if (!origin) return url;
+
+  const target = new URL(url);
+  const returnTo = `${target.pathname}${target.search}`;
+  return `${origin}/api/mobile/auth/webview?returnTo=${encodeURIComponent(returnTo)}`;
 }
 
 function createAndroidTopInsetScript(topInset: number) {

@@ -2,7 +2,12 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
 
-import { exchangeMobileSession, logOut, restoreCurrentUser } from './api';
+import {
+  exchangeMobileSession,
+  logOut,
+  restoreCurrentUser,
+  setSessionExpiredHandler,
+} from './api';
 import { createMobileLoginRequest } from './pkce';
 import type { CurrentUser } from './types';
 
@@ -31,6 +36,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => {
+    setSessionExpiredHandler(() => setUser(null));
+    return () => setSessionExpiredHandler(null);
   }, []);
 
   const signIn = useCallback(async () => {

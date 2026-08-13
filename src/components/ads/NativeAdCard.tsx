@@ -36,7 +36,7 @@ import { CARD_BORDER_RADIUS, useNativeAdColors, type NativeAdColors } from '@/th
  * - 미디어는 `NativeMediaView` 로만 렌더링
  * - AdChoices 는 SDK 가 카드 우측 상단(= 썸네일 우측 상단)에 직접 그린다
  *
- * 표시할 광고가 없으면(로드 전·실패) 아무것도 렌더링하지 않는다.
+ * 표시할 광고가 없으면(로드 전·실패) 카드 내용만 비우고, 탭 레이아웃은 같은 높이를 유지한다.
  */
 
 /** 카드 세로폭 고정값. 리스트에서 자리를 예약할 때도 이 값을 쓴다. */
@@ -75,15 +75,17 @@ export const NativeAdCard = memo(function NativeAdCard({ style, unitId }: Native
   const colors = useNativeAdColors();
   const { nativeAd, renderKey } = useNativeAd({ unitId });
 
-  if (!nativeAd) return null;
-
   return (
-    <NativeAdView
-      key={renderKey}
-      nativeAd={nativeAd}
-      style={[styles.card, { backgroundColor: colors.surface }, style, styles.fixedHeight]}>
-      <NativeAdCardContent colors={colors} nativeAd={nativeAd} />
-    </NativeAdView>
+    <View style={[style, styles.slot]}>
+      {nativeAd ? (
+        <NativeAdView
+          key={renderKey}
+          nativeAd={nativeAd}
+          style={[styles.card, { backgroundColor: colors.surface }, styles.fixedHeight]}>
+          <NativeAdCardContent colors={colors} nativeAd={nativeAd} />
+        </NativeAdView>
+      ) : null}
+    </View>
   );
 });
 
@@ -164,6 +166,9 @@ function NativeAdCardContent({ colors, nativeAd }: { colors: NativeAdColors; nat
 }
 
 const styles = StyleSheet.create({
+  slot: {
+    height: NATIVE_AD_CARD_HEIGHT,
+  },
   card: {
     borderRadius: CARD_BORDER_RADIUS,
     overflow: 'hidden',

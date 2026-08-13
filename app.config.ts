@@ -152,13 +152,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        image: './src/asset/splash-icon.png',
-        imageWidth: 214,
+        image: './src/asset/splash-mark.png',
+        imageWidth: 148,
         resizeMode: 'contain',
         backgroundColor: BRAND_COLOR,
         dark: {
-          image: './src/asset/splash-icon.png',
-          imageWidth: 214,
+          image: './src/asset/splash-mark.png',
+          imageWidth: 148,
           resizeMode: 'contain',
           backgroundColor: BRAND_COLOR,
         },

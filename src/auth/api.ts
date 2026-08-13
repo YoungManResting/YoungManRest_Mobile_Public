@@ -11,6 +11,7 @@ type CsrfToken = {
 };
 
 let sessionToken: string | null = null;
+let sessionExpiredHandler: (() => void) | null = null;
 
 function apiBaseUrl() {
   const value = process.env.EXPO_PUBLIC_API_BASE_URL;
@@ -25,7 +26,8 @@ async function errorMessage(response: Response) {
   return typeof body?.message === 'string' ? body.message : '요청을 처리하지 못했습니다.';
 }
 
-async function authenticatedFetch(path: string, init?: RequestInit) {
+/** 모바일 앱의 인증 API가 공통으로 사용하는 요청 함수. */
+export async function authenticatedFetch(path: string, init?: RequestInit) {
   if (!sessionToken) {
     throw new Error('로그인이 필요합니다.');
   }
@@ -38,6 +40,11 @@ async function authenticatedFetch(path: string, init?: RequestInit) {
   });
   if (response.status === 401) await clearSession();
   return response;
+}
+
+/** WebView 첫 요청에서만 모바일 세션을 웹 세션으로 교환한다. */
+export function webviewSessionHeaders(): Record<string, string> | undefined {
+  return sessionToken ? { [SESSION_HEADER]: sessionToken } : undefined;
 }
 
 export async function restoreCurrentUser(): Promise<CurrentUser | null> {
@@ -103,4 +110,10 @@ export async function logOut() {
 async function clearSession() {
   sessionToken = null;
   await SecureStore.deleteItemAsync(SESSION_KEY);
+  sessionExpiredHandler?.();
+}
+
+/** 인증 만료를 앱 전역 로그인 상태에 반영한다. 루트 SessionProvider만 등록한다. */
+export function setSessionExpiredHandler(handler: (() => void) | null) {
+  sessionExpiredHandler = handler;
 }
