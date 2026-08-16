@@ -1,5 +1,4 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-screens/experimental';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NativeAdCard } from '@/components/ads';
@@ -16,12 +15,12 @@ export default function StudyScreen() {
   return (
     <View style={styles.screen}>
       <TabHeader title={TAB_TITLES.study} />
-      <SafeAreaView edges={{ bottom: true }} insetType="all" style={styles.main}>
+      <View style={styles.main}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <NativeAdCard />
           <StudyWebviewContent url={webviewUrl('/webview/study')} />
         </ScrollView>
-      </SafeAreaView>
+      </View>
       <View
         pointerEvents="box-none"
         style={[styles.createButtonLayer, { bottom: insets.bottom + 12 }]}>

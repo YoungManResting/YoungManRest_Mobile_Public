@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, type StyleProp, View, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-screens/experimental';
 
 import { NativeAdCard } from '@/components/ads';
 import { useAppColors } from '@/theme';
@@ -55,7 +54,7 @@ export function TabScreen({
       <TabHeader title={title} />
 
       {scrollable ? (
-        <SafeAreaView edges={{ bottom: true }} insetType="all" style={styles.main}>
+        <View style={styles.main}>
           <ScrollView
             contentContainerStyle={[styles.scrollContent, contentContainerStyle]}
             contentInsetAdjustmentBehavior="automatic"
@@ -64,7 +63,7 @@ export function TabScreen({
             <NativeAdCard />
             {children}
           </ScrollView>
-        </SafeAreaView>
+        </View>
       ) : (
         <>
           <NativeAdCard style={styles.fixedAd} />

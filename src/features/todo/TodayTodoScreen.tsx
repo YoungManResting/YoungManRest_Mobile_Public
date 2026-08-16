@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-screens/experimental';
 
 import { useAppColors } from '@/theme';
 
@@ -118,7 +117,7 @@ export function TodayTodoScreen() {
   };
 
   return (
-    <SafeAreaView edges={{ bottom: true }} insetType="all" style={styles.content}>
+    <View style={styles.content}>
       <NativePlanList
         items={items}
         dateLabel={dateLabel}
@@ -167,7 +166,7 @@ export function TodayTodoScreen() {
         }}
         onSubmit={saveTodo}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

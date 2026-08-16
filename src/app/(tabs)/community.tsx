@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-screens/experimental';
 
 import { NativeAdCard } from '@/components/ads';
 import { CommunityWebviewContent } from '@/features/community/CommunityWebviewContent';
@@ -23,7 +22,7 @@ export default function CommunityScreen() {
   return (
     <View style={styles.screen}>
       <TabHeader title={TAB_TITLES.community} />
-      <SafeAreaView edges={{ bottom: true }} insetType="all" style={styles.main}>
+      <View style={styles.main}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <NativeAdCard />
           <CommunityWebviewContent
@@ -31,7 +30,7 @@ export default function CommunityScreen() {
             onOpenPost={handleOpenPost}
           />
         </ScrollView>
-      </SafeAreaView>
+      </View>
     </View>
   );
 }
