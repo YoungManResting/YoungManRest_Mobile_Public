@@ -1,7 +1,6 @@
 import * as Linking from 'expo-linking';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-screens/experimental';
 import {
   WebView,
   type WebViewNavigation,
@@ -83,10 +82,7 @@ export function WebviewScreen({ url }: WebviewScreenProps) {
   }, [origin, url]);
 
   return (
-    <SafeAreaView
-      edges={{ bottom: true }}
-      insetType="all"
-      style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <WebView
         ref={webViewRef}
         source={source}
@@ -138,7 +134,7 @@ export function WebviewScreen({ url }: WebviewScreenProps) {
           </Pressable>
         </View>
       ) : null}
-    </SafeAreaView>
+    </View>
   );
 }
 
