@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { NativeAdCard } from '@/components/ads';
@@ -9,13 +11,24 @@ import { TabHeader } from './_components/TabHeader';
 
 /** 스터디 탭 — 웹뷰 전용 스터디 루트(`/webview/study`)를 표시한다. */
 export default function StudyScreen() {
+  const router = useRouter();
+  const handleOpenStudyGroup = useCallback(
+    (studyGroup: string) => {
+      router.push({ pathname: '/study/[studyGroup]', params: { studyGroup } });
+    },
+    [router]
+  );
+
   return (
     <View style={styles.screen}>
       <TabHeader title={TAB_TITLES.study} />
       <View style={styles.main}>
         <ScrollView contentContainerStyle={styles.content}>
           <NativeAdCard />
-          <StudyWebviewContent url={webviewUrl('/webview/study')} />
+          <StudyWebviewContent
+            url={webviewUrl('/webview/study')}
+            onOpenStudyGroup={handleOpenStudyGroup}
+          />
         </ScrollView>
       </View>
     </View>

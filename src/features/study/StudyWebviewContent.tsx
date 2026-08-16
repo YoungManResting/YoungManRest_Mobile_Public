@@ -9,7 +9,18 @@ import { useAppColors } from '@/theme';
 
 const INITIAL_HEIGHT = 1;
 
-export function StudyWebviewContent({ url }: { url: string | null }) {
+type StudyGroupMessage = {
+  type: 'study-group';
+  studyGroupId: string;
+};
+
+export function StudyWebviewContent({
+  url,
+  onOpenStudyGroup,
+}: {
+  url: string | null;
+  onOpenStudyGroup: (studyGroupId: string) => void;
+}) {
   const colors = useAppColors();
   const webViewRef = useRef<WebView>(null);
   const [height, setHeight] = useState(INITIAL_HEIGHT);
@@ -38,11 +49,18 @@ export function StudyWebviewContent({ url }: { url: string | null }) {
   );
 
   const handleMessage = useCallback((event: { nativeEvent: { data: string } }) => {
-    const nextHeight = Number(event.nativeEvent.data);
+    const { data } = event.nativeEvent;
+    const studyGroup = parseStudyGroupMessage(data);
+    if (studyGroup) {
+      onOpenStudyGroup(studyGroup.studyGroupId);
+      return;
+    }
+
+    const nextHeight = Number(data);
     if (Number.isFinite(nextHeight) && nextHeight > 0) {
       setHeight(Math.ceil(nextHeight));
     }
-  }, []);
+  }, [onOpenStudyGroup]);
 
   if (!source) return null;
 
@@ -60,6 +78,27 @@ export function StudyWebviewContent({ url }: { url: string | null }) {
       textZoom={100}
     />
   );
+}
+
+function parseStudyGroupMessage(value: string): StudyGroupMessage | null {
+  try {
+    const message: unknown = JSON.parse(value);
+    if (
+      typeof message === 'object' &&
+      message !== null &&
+      'type' in message &&
+      'studyGroupId' in message &&
+      message.type === 'study-group' &&
+      typeof message.studyGroupId === 'string' &&
+      /^\d+$/.test(message.studyGroupId)
+    ) {
+      return message as StudyGroupMessage;
+    }
+  } catch {
+    // 문서 높이 숫자 메시지는 JSON이 아니므로 무시하고 아래에서 처리한다.
+  }
+
+  return null;
 }
 
 function webviewSessionUrl(url: string, origin: string | null) {
