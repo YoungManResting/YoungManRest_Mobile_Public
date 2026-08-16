@@ -10,6 +10,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initializeAdMob } from '@/ads/admob';
 import { appColors, navigationTheme } from '@/theme';
 import { SessionProvider, useSession } from '@/auth/session';
+import { TodoProvider } from '@/features/todo/TodoStore';
 
 // 첫 React 프레임이 준비될 때까지 네이티브 스플래시를 유지한다.
 SplashScreen.preventAutoHideAsync();
@@ -17,7 +18,9 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   return (
     <SessionProvider>
-      <AuthenticatedRootLayout />
+      <TodoProvider>
+        <AuthenticatedRootLayout />
+      </TodoProvider>
     </SessionProvider>
   );
 }

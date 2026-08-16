@@ -25,11 +25,12 @@ export default function StacksLayout() {
   return (
     <Stack
       screenOptions={{
-        header: ({ navigation }) => (
+        header: ({ navigation, options }) => (
           <StackHeader
             blurTarget={blurTargetRef}
             onBack={navigation.goBack}
             safeAreaTop={insets.top}
+            title={typeof options.headerTitle === 'string' ? options.headerTitle : undefined}
           />
         ),
         headerTransparent: true,

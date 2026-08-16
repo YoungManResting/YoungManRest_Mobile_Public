@@ -1,14 +1,31 @@
 import type { TodoItem } from './types';
 
-function startOfToday() {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-}
+import { addDays, startOfDay } from './date-utils';
 
-export function createMockTodayTodos(): TodoItem[] {
-  const today = startOfToday();
+export function createMockTodos(): TodoItem[] {
+  const today = startOfDay(new Date());
+  const twoWeeksAgo = addDays(today, -14);
+  const yesterday = addDays(today, -1);
+  const tomorrow = addDays(today, 1);
+  const nextWeek = addDays(today, 7);
 
   return [
+    {
+      id: 'archive-documents',
+      title: '지난달 서류 정리',
+      detail: '보관할 서류와 폐기할 서류 구분하기',
+      date: twoWeeksAgo,
+      deadlineDate: null,
+      isCompleted: true,
+    },
+    {
+      id: 'call-family',
+      title: '가족에게 안부 전화',
+      detail: '',
+      date: yesterday,
+      deadlineDate: yesterday,
+      isCompleted: false,
+    },
     {
       id: 'morning-walk',
       title: '아침 산책 20분',
@@ -57,6 +74,21 @@ export function createMockTodayTodos(): TodoItem[] {
       deadlineDate: null,
       isCompleted: false,
     },
+    {
+      id: 'prepare-meeting',
+      title: '내일 회의 자료 준비',
+      detail: '요약 슬라이드와 참고 링크 확인',
+      date: tomorrow,
+      deadlineDate: tomorrow,
+      isCompleted: false,
+    },
+    {
+      id: 'weekend-plan',
+      title: '주말 일정 정리',
+      detail: '',
+      date: nextWeek,
+      deadlineDate: null,
+      isCompleted: false,
+    },
   ];
 }
-

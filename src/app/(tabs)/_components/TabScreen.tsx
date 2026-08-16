@@ -30,6 +30,8 @@ const CONTENT_INSET = 20;
 export type TabScreenProps = {
   /** 헤더에 표시할 탭 타이틀 */
   title: string;
+  /** 헤더 우측 액션 */
+  headerRight?: ReactNode;
   /**
    * 메인 영역 스크롤을 이 셸이 담당할지 여부 (기본 true).
    * 콘텐츠가 자체 스크롤 뷰를 갖는 화면은 false 로 두어 중첩 스크롤을 피한다.
@@ -45,6 +47,7 @@ export type TabScreenProps = {
 
 export function TabScreen({
   title,
+  headerRight,
   scrollable = true,
   contentContainerStyle,
   showAd = true,
@@ -54,7 +57,7 @@ export function TabScreen({
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <TabHeader title={title} />
+      <TabHeader title={title} right={headerRight} />
 
       {scrollable ? (
         <View style={styles.main}>

@@ -2,7 +2,7 @@ import { Host, Icon } from '@expo/ui';
 import { BlurView } from 'expo-blur';
 import { useTheme } from 'expo-router';
 import type { RefObject } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAppColors } from '@/theme';
 
@@ -18,10 +18,11 @@ export type StackHeaderProps = {
   blurTarget: RefObject<View | null>;
   onBack: () => void;
   safeAreaTop: number;
+  title?: string;
 };
 
-/** `(stacks)` 화면에서 공통으로 사용하는 무제목 edge-to-edge 헤더. */
-export function StackHeader({ blurTarget, onBack, safeAreaTop }: StackHeaderProps) {
+/** `(stacks)` 화면에서 공통으로 사용하는 edge-to-edge 헤더. */
+export function StackHeader({ blurTarget, onBack, safeAreaTop, title }: StackHeaderProps) {
   const colors = useAppColors();
   const isDark = useTheme().dark;
 
@@ -57,6 +58,16 @@ export function StackHeader({ blurTarget, onBack, safeAreaTop }: StackHeaderProp
             </Host>
           </BlurView>
         </Pressable>
+        {title ? (
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={1.4}
+            numberOfLines={1}
+            pointerEvents="none"
+            style={[styles.title, { color: colors.text }]}>
+            {title}
+          </Text>
+        ) : null}
       </View>
     </View>
   );
@@ -67,8 +78,9 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   content: {
+    alignItems: 'center',
+    flexDirection: 'row',
     height: STACK_HEADER_CONTENT_HEIGHT,
-    justifyContent: 'center',
     paddingHorizontal: 8,
   },
   backButton: {
@@ -91,6 +103,14 @@ const styles = StyleSheet.create({
   backButtonPressed: {
     opacity: 0.72,
     transform: [{ scale: 0.94 }],
+  },
+  title: {
+    fontSize: 17,
+    fontWeight: '600',
+    left: 60,
+    position: 'absolute',
+    right: 60,
+    textAlign: 'center',
   },
   glass: {
     alignItems: 'center',

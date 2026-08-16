@@ -3,42 +3,39 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAppColors } from '@/theme';
 
-import { createMockTodayTodos } from './mock-data';
+import { addDays, formatFullDate, isSameDay, startOfDay } from './date-utils';
 import { NativeTodoFab } from './NativeTodoFab';
 import { TodoPlanList } from './TodoPlanList';
 import { TodoComposerSheet } from './TodoComposerSheet';
+import { useTodoStore } from './TodoStore';
 import type { TodoDraft, TodoItem } from './types';
 
 type DeferredTodo = {
-  item: TodoItem;
-  index: number;
+  id: string;
+  originalDate: Date;
 };
 
 /** 네이티브 탭 바의 버튼 영역 높이. */
 const TAB_BAR_CONTENT_HEIGHT = 56;
 const FAB_TAB_BAR_GAP = 24;
 
-function formatToday(date: Date) {
-  const weekday = new Intl.DateTimeFormat('ko-KR', { weekday: 'long' }).format(date);
-  return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 · ${weekday}`;
-}
-
-function createId() {
-  return `mock-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-}
-
 /** 공통 TabScreen의 헤더·광고·배경 아래에 들어가는 TODO 전용 네이티브 콘텐츠. */
 export function TodayTodoScreen() {
   const colors = useAppColors();
-  const [items, setItems] = useState(createMockTodayTodos);
+  const { items, saveTodo, toggleTodo, deleteTodo, moveTodo } = useTodoStore();
   const [composerVisible, setComposerVisible] = useState(false);
   const [editingItem, setEditingItem] = useState<TodoItem | null>(null);
   const [deferredTodo, setDeferredTodo] = useState<DeferredTodo | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const completedCount = items.filter((item) => item.isCompleted).length;
-  const progress = items.length ? completedCount / items.length : 0;
-  const dateLabel = useMemo(() => formatToday(new Date()), []);
+  const today = useMemo(() => startOfDay(new Date()), []);
+  const todayItems = useMemo(
+    () => items.filter((item) => isSameDay(item.date, today)),
+    [items, today]
+  );
+  const completedCount = todayItems.filter((item) => item.isCompleted).length;
+  const progress = todayItems.length ? completedCount / todayItems.length : 0;
+  const dateLabel = useMemo(() => formatFullDate(today), [today]);
   const isDark = colors.background !== '#FFFFFF';
 
   const dismissToastLater = useCallback(() => {
@@ -52,59 +49,32 @@ export function TodayTodoScreen() {
     };
   }, []);
 
-  const toggleTodo = useCallback((id: string) => {
-    setItems((current) =>
-      current.map((item) =>
-        item.id === id ? { ...item, isCompleted: !item.isCompleted } : item
-      )
-    );
-  }, []);
-
-  const deleteTodo = useCallback((id: string) => {
-    setItems((current) => current.filter((item) => item.id !== id));
-  }, []);
-
   const deferTodo = useCallback(
     (id: string) => {
-      setItems((current) => {
-        const index = current.findIndex((item) => item.id === id);
-        if (index < 0) return current;
-        setDeferredTodo({ item: current[index], index });
-        dismissToastLater();
-        return current.filter((item) => item.id !== id);
-      });
+      const item = items.find((candidate) => candidate.id === id);
+      if (!item) return;
+
+      setDeferredTodo({ id, originalDate: item.date });
+      moveTodo(id, addDays(today, 1));
+      dismissToastLater();
     },
-    [dismissToastLater]
+    [dismissToastLater, items, moveTodo, today]
   );
 
   const undoDefer = useCallback(() => {
     if (!deferredTodo) return;
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    setItems((current) => {
-      const restored = [...current];
-      restored.splice(Math.min(deferredTodo.index, restored.length), 0, deferredTodo.item);
-      return restored;
-    });
+    moveTodo(deferredTodo.id, deferredTodo.originalDate);
     setDeferredTodo(null);
-  }, [deferredTodo]);
+  }, [deferredTodo, moveTodo]);
 
   const openEditComposer = (item: TodoItem) => {
     setEditingItem(item);
     setComposerVisible(true);
   };
 
-  const saveTodo = (draft: TodoDraft) => {
-    if (editingItem) {
-      setItems((current) =>
-        current.map((item) => (item.id === editingItem.id ? { ...item, ...draft } : item))
-      );
-      return;
-    }
-
-    setItems((current) => [
-      ...current,
-      { ...draft, id: createId(), isCompleted: false },
-    ]);
+  const handleSaveTodo = (draft: TodoDraft) => {
+    saveTodo(editingItem?.id ?? null, draft);
   };
 
   const showNativeActions = (item: TodoItem) => {
@@ -118,7 +88,7 @@ export function TodayTodoScreen() {
   return (
     <View style={styles.content}>
       <TodoPlanList
-        items={items}
+        items={todayItems}
         dateLabel={dateLabel}
         progress={progress}
         backgroundColor={colors.background}
@@ -159,7 +129,7 @@ export function TodayTodoScreen() {
           setComposerVisible(false);
           setEditingItem(null);
         }}
-        onSubmit={saveTodo}
+        onSubmit={handleSaveTodo}
       />
     </View>
   );

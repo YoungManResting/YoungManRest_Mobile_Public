@@ -1,11 +1,10 @@
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { NativeAdCard } from '@/components/ads';
 import { systemAccent } from '@/theme';
 
+import { TODO_CONTENT_INSET, TodoPlanRow } from './TodoPlanRow';
 import type { TodoItem } from './types';
-
-const CONTENT_INSET = 20;
 
 type TodoPlanListProps = {
   items: TodoItem[];
@@ -55,34 +54,15 @@ export function TodoPlanList({
         </>
       }
       renderItem={({ item, index }) => (
-        <View>
-          <View style={styles.row}>
-            <Pressable
-              accessibilityLabel={`${item.title} ${item.isCompleted ? '완료됨' : '미완료'}`}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: item.isCompleted }}
-              onPress={() => onToggle(item.id)}
-              style={[styles.check, item.isCompleted && { backgroundColor: systemAccent }]}>
-              <Text style={styles.checkMark}>{item.isCompleted ? '✓' : ''}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onLongPress={() => onRequestActions(item)}
-              onPress={() => onOpen(item)}
-              style={styles.titleButton}>
-              <Text
-                numberOfLines={2}
-                style={[
-                  styles.title,
-                  { color: item.isCompleted ? mutedColor : textColor },
-                  item.isCompleted && styles.completed,
-                ]}>
-                {item.title}
-              </Text>
-            </Pressable>
-          </View>
-          {index < items.length - 1 ? <View style={styles.divider} /> : null}
-        </View>
+        <TodoPlanRow
+          item={item}
+          textColor={textColor}
+          mutedColor={mutedColor}
+          isLast={index === items.length - 1}
+          onToggle={onToggle}
+          onOpen={onOpen}
+          onRequestActions={onRequestActions}
+        />
       )}
     />
   );
@@ -96,56 +76,18 @@ const styles = StyleSheet.create({
     paddingBottom: 148,
   },
   ad: {
-    marginHorizontal: CONTENT_INSET,
+    marginHorizontal: TODO_CONTENT_INSET,
   },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: CONTENT_INSET,
+    paddingHorizontal: TODO_CONTENT_INSET,
     paddingTop: 24,
     paddingBottom: 12,
   },
   date: {
     fontSize: 17,
     fontWeight: '700',
-  },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 12,
-    minHeight: 56,
-    paddingHorizontal: CONTENT_INSET,
-  },
-  check: {
-    alignItems: 'center',
-    borderColor: '#8E8E93',
-    borderRadius: 12,
-    borderWidth: 2,
-    height: 24,
-    justifyContent: 'center',
-    width: 24,
-  },
-  checkMark: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: '800',
-    lineHeight: 22,
-  },
-  titleButton: {
-    flex: 1,
-  },
-  title: {
-    fontSize: 17,
-    lineHeight: 24,
-  },
-  completed: {
-    textDecorationLine: 'line-through',
-  },
-  divider: {
-    backgroundColor: 'rgba(142, 142, 147, 0.20)',
-    height: StyleSheet.hairlineWidth,
-    marginLeft: CONTENT_INSET + 36,
-    marginRight: CONTENT_INSET,
   },
 });
