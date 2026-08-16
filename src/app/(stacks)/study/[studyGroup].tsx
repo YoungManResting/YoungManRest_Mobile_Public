@@ -4,7 +4,10 @@ import { ProfileWebviewFallback } from '@/features/profile/ProfileWebviewFallbac
 import { WebviewScreen } from '@/features/profile/ProfileWebviewScreen';
 import { webviewUrl } from '@/features/profile/webview-pages';
 
-/** `/study/[studyGroup]` — 스터디 상세를 웹뷰 전용 경로로 표시한다. */
+/**
+ * `/study/[studyGroup]` — 스터디 상세를 웹뷰 전용 경로로 표시한다.
+ * 상단 여백과 뒤로가기는 `(stacks)` 공통 레이아웃의 헤더가 담당한다.
+ */
 export default function StudyDetailScreen() {
   const { studyGroup } = useLocalSearchParams<{ studyGroup?: string }>();
 
@@ -12,5 +15,10 @@ export default function StudyDetailScreen() {
     return <ProfileWebviewFallback />;
   }
 
-  return <WebviewScreen url={webviewUrl(`/webview/study/${encodeURIComponent(studyGroup)}`)} />;
+  return (
+    <WebviewScreen
+      url={webviewUrl(`/webview/study/${encodeURIComponent(studyGroup)}`)}
+      disableBounce
+    />
+  );
 }

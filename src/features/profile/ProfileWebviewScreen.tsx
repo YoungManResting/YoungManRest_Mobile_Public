@@ -29,6 +29,8 @@ export type ProfileWebviewScreenProps = {
 
 export type WebviewScreenProps = {
   url: string | null;
+  onMessage?: (data: string) => void;
+  disableBounce?: boolean;
 };
 
 export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
@@ -36,7 +38,11 @@ export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
 }
 
 /** 같은 서비스 origin의 페이지를 앱 안에서 표시하는 공통 웹뷰. */
-export function WebviewScreen({ url }: WebviewScreenProps) {
+export function WebviewScreen({
+  url,
+  onMessage,
+  disableBounce = false,
+}: WebviewScreenProps) {
   const colors = useAppColors();
   const topContentInset = useStackContentTopInset();
   const webViewRef = useRef<WebView>(null);
@@ -87,6 +93,7 @@ export function WebviewScreen({ url }: WebviewScreenProps) {
         ref={webViewRef}
         source={source}
         style={[styles.webview, { backgroundColor: colors.background }]}
+        bounces={!disableBounce}
         automaticallyAdjustContentInsets={false}
         contentInset={Platform.OS === 'ios' ? { top: topContentInset } : undefined}
         contentInsetAdjustmentBehavior="never"
@@ -97,7 +104,9 @@ export function WebviewScreen({ url }: WebviewScreenProps) {
         containerStyle={{ backgroundColor: colors.background }}
         // origin 만 넣어야 한다 — 경로를 붙이면 모든 요청이 시스템 브라우저로 새어 나간다
         originWhitelist={origin ? [origin] : []}
+        onMessage={onMessage ? (event) => onMessage(event.nativeEvent.data) : undefined}
         onShouldStartLoadWithRequest={shouldLoadInWebView}
+        overScrollMode={disableBounce ? 'never' : undefined}
         onLoadStart={() => setLoading(true)}
         onLoadEnd={() => setLoading(false)}
         onError={() => setFailed(true)}
