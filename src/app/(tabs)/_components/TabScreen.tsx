@@ -57,8 +57,7 @@ export function TabScreen({
         <View style={styles.main}>
           <ScrollView
             contentContainerStyle={[styles.scrollContent, contentContainerStyle]}
-            contentInsetAdjustmentBehavior="automatic"
-            showsVerticalScrollIndicator={false}>
+            contentInsetAdjustmentBehavior="automatic">
             {/* 메인 영역의 첫 요소 — 로드된 광고가 없으면 렌더링되지 않는다 */}
             <NativeAdCard />
             {children}

@@ -76,9 +76,6 @@ export function CommunityWebviewContent({
       onShouldStartLoadWithRequest={shouldLoadInWebView}
       onMessage={handleMessage}
       injectedJavaScript={CONTENT_HEIGHT_SCRIPT}
-      scrollEnabled={false}
-      bounces={false}
-      nestedScrollEnabled={false}
       setSupportMultipleWindows={false}
       textZoom={100}
     />

@@ -23,7 +23,7 @@ export default function CommunityScreen() {
     <View style={styles.screen}>
       <TabHeader title={TAB_TITLES.community} />
       <View style={styles.main}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={styles.content}>
           <NativeAdCard />
           <CommunityWebviewContent
             url={webviewUrl('/webview/community')}

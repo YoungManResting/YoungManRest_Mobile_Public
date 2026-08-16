@@ -16,7 +16,7 @@ export default function StudyScreen() {
     <View style={styles.screen}>
       <TabHeader title={TAB_TITLES.study} />
       <View style={styles.main}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={styles.content}>
           <NativeAdCard />
           <StudyWebviewContent url={webviewUrl('/webview/study')} />
         </ScrollView>
