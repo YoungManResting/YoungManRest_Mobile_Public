@@ -2,7 +2,6 @@ type NativeDatePickerProps = {
   visible: boolean;
   title: string;
   value: Date;
-  tintColor: string;
   onCancel: () => void;
   onConfirm: (date: Date) => void;
 };
@@ -11,4 +10,3 @@ type NativeDatePickerProps = {
 export function NativeDatePicker(_props: NativeDatePickerProps) {
   return null;
 }
-

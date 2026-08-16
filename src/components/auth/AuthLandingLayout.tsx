@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BRAND } from '@/theme';
+import { useAppColors } from '@/theme';
 
 type AuthLandingLayoutProps = {
   footer?: ReactNode;
@@ -10,8 +10,10 @@ type AuthLandingLayoutProps = {
 
 /** 스플래시와 로그인 화면이 공유하는 고정 브랜드 레이아웃. */
 export function AuthLandingLayout({ footer }: AuthLandingLayoutProps) {
+  const colors = useAppColors();
+
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <View pointerEvents="none" style={styles.brandCenter}>
         <View style={styles.brandStage}>
           <Image
@@ -21,8 +23,8 @@ export function AuthLandingLayout({ footer }: AuthLandingLayoutProps) {
           />
 
           <View style={styles.brandCopy}>
-            <Text style={styles.title}>쉬었음</Text>
-            <Text style={styles.subtitle}>쉬었음이라 적고, 준비 중이라 읽는다.</Text>
+            <Text style={[styles.title, { color: colors.text }]}>쉬었음</Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]}>쉬었음이라 적고, 준비 중이라 읽는다.</Text>
           </View>
         </View>
       </View>
@@ -38,7 +40,6 @@ export function AuthLandingLayout({ footer }: AuthLandingLayoutProps) {
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: BRAND.green,
     flex: 1,
   },
   brandCenter: {
@@ -64,7 +65,6 @@ const styles = StyleSheet.create({
     top: 178,
   },
   title: {
-    color: '#FFFFFF',
     fontSize: 34,
     fontWeight: '800',
     letterSpacing: -0.8,
@@ -72,7 +72,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    color: 'rgba(255, 255, 255, 0.88)',
     fontSize: 20,
     fontWeight: '600',
     lineHeight: 26,

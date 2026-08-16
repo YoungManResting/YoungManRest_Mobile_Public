@@ -4,8 +4,8 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppColors } from '@/theme';
 
 import { createMockTodayTodos } from './mock-data';
-import { NativePlanList } from './NativePlanList';
 import { NativeTodoFab } from './NativeTodoFab';
+import { TodoPlanList } from './TodoPlanList';
 import { TodoComposerSheet } from './TodoComposerSheet';
 import type { TodoDraft, TodoItem } from './types';
 
@@ -14,14 +14,13 @@ type DeferredTodo = {
   index: number;
 };
 
+/** 네이티브 탭 바의 버튼 영역 높이. 홈 인디케이터 inset은 별도로 더한다. */
+const TAB_BAR_CONTENT_HEIGHT = 56;
+const FAB_TAB_BAR_GAP = 24;
+
 function formatToday(date: Date) {
-  return new Intl.DateTimeFormat('ko-KR', {
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long',
-  })
-    .format(date)
-    .replace(/\s/g, ' · ');
+  const weekday = new Intl.DateTimeFormat('ko-KR', { weekday: 'long' }).format(date);
+  return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 · ${weekday}`;
 }
 
 function createId() {
@@ -118,19 +117,15 @@ export function TodayTodoScreen() {
 
   return (
     <View style={styles.content}>
-      <NativePlanList
+      <TodoPlanList
         items={items}
         dateLabel={dateLabel}
         progress={progress}
         backgroundColor={colors.background}
         textColor={colors.text}
         mutedColor={colors.textMuted}
-        tintColor={colors.tint}
-        isDark={isDark}
         onToggle={toggleTodo}
         onOpen={openEditComposer}
-        onDefer={deferTodo}
-        onDelete={deleteTodo}
         onRequestActions={showNativeActions}
       />
 
@@ -145,9 +140,10 @@ export function TodayTodoScreen() {
         </View>
       ) : null}
 
-      <View pointerEvents="box-none" style={styles.fab}>
+      <View
+        pointerEvents="box-none"
+        style={[styles.fab, { bottom: TAB_BAR_CONTENT_HEIGHT + FAB_TAB_BAR_GAP }]}>
         <NativeTodoFab
-          tintColor={colors.tint}
           onPress={() => {
             setEditingItem(null);
             setComposerVisible(true);
@@ -158,7 +154,6 @@ export function TodayTodoScreen() {
       <TodoComposerSheet
         visible={composerVisible}
         initialItem={editingItem}
-        tintColor={colors.tint}
         isDark={isDark}
         onDismiss={() => {
           setComposerVisible(false);
@@ -175,10 +170,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   fab: {
-    bottom: 16,
     elevation: 2,
     position: 'absolute',
-    right: 20,
+    right: 0,
     zIndex: 2,
   },
   toastLayer: {

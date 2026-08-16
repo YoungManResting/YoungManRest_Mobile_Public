@@ -13,9 +13,7 @@ type AppVariant = 'development' | 'production';
 
 const APP_VARIANT: AppVariant = process.env.APP_VARIANT === 'production' ? 'production' : 'development';
 const IS_DEV = APP_VARIANT === 'development';
-
-const BRAND_COLOR = '#2DA54E';
-const BRAND_INK = '#181718';
+const SPLASH_BACKGROUND = '#2DA54E';
 
 const APP_NAME = IS_DEV ? '쉬었음(dev)' : '쉬었음';
 const BUNDLE_ID = IS_DEV ? 'com.rested.app.dev' : 'com.rested.app';
@@ -101,7 +99,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // 다크 전환 시에는 src/app/_layout.tsx 에서 SystemUI 로 런타임 갱신한다.
   backgroundColor: '#FFFFFF',
   icon: './src/asset/icon.png',
-  primaryColor: BRAND_COLOR,
 
   ios: {
     bundleIdentifier: BUNDLE_ID,
@@ -127,7 +124,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: BUNDLE_ID,
     adaptiveIcon: {
       foregroundImage: './src/asset/adaptive-icon.png',
-      backgroundColor: BRAND_COLOR,
+      backgroundColor: '#FFFFFF',
     },
     // 네이티브 탭바가 키보드 위로 올라오게 하려면 "resize" 필요 (SDK 56+ tabBarRespectsIMEInsets)
     softwareKeyboardLayoutMode: 'resize',
@@ -155,12 +152,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         image: './src/asset/splash-mark.png',
         imageWidth: 148,
         resizeMode: 'contain',
-        backgroundColor: BRAND_COLOR,
+        backgroundColor: SPLASH_BACKGROUND,
         dark: {
           image: './src/asset/splash-mark.png',
           imageWidth: 148,
           resizeMode: 'contain',
-          backgroundColor: BRAND_COLOR,
+          backgroundColor: SPLASH_BACKGROUND,
         },
       },
     ],

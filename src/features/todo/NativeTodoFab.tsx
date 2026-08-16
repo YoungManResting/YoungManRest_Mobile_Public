@@ -1,18 +1,19 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { systemAccent } from '@/theme';
+
 type NativeTodoFabProps = {
-  tintColor: string;
   onPress: () => void;
 };
 
 /** Web/타입 확인용 fallback. 네이티브에서는 .ios/.android 구현이 선택된다. */
-export function NativeTodoFab({ tintColor, onPress }: NativeTodoFabProps) {
+export function NativeTodoFab({ onPress }: NativeTodoFabProps) {
   return (
     <Pressable
       accessibilityLabel="새 할 일"
       accessibilityRole="button"
       onPress={onPress}
-      style={[styles.button, { backgroundColor: tintColor }]}>
+      style={[styles.button, { backgroundColor: systemAccent }]}>
       <Text style={styles.plus}>+</Text>
     </Pressable>
   );
@@ -38,4 +39,3 @@ const styles = StyleSheet.create({
     lineHeight: 38,
   },
 });
-

@@ -17,10 +17,12 @@ import type { TodoDraft, TodoItem } from './types';
 
 type DateTarget = 'date' | 'deadline';
 
+/** TabScreen의 메인 콘텐츠와 동일한 좌우 여백. */
+const CONTENT_INSET = 20;
+
 type TodoComposerSheetProps = {
   visible: boolean;
   initialItem: TodoItem | null;
-  tintColor: string;
   isDark: boolean;
   onDismiss: () => void;
   onSubmit: (draft: TodoDraft) => void;
@@ -41,7 +43,6 @@ function compactDate(date: Date) {
 export function TodoComposerSheet({
   visible,
   initialItem,
-  tintColor,
   isDark,
   onDismiss,
   onSubmit,
@@ -67,7 +68,7 @@ export function TodoComposerSheet({
     setDateTarget(null);
   }, [initialItem, visible]);
 
-  const fieldWidth = useMemo(() => Math.max(280, width - 64), [width]);
+  const fieldWidth = useMemo(() => Math.max(280, width - CONTENT_INSET * 2), [width]);
   const selectedPickerDate = dateTarget === 'deadline' ? (deadlineDate ?? date) : date;
   const textColor = isDark ? '#FFFFFF' : '#000000';
   const placeholderColor = isDark ? '#8E8E93' : '#8E8E93';
@@ -148,7 +149,6 @@ export function TodoComposerSheet({
               returnKeyType="next"
               onChangeText={setTitle}
               onSubmitEditing={() => detailInputRef.current?.focus()}
-              selectionColor={tintColor}
               style={[styles.titleInput, { color: textColor, width: fieldWidth }]}
             />
 
@@ -161,7 +161,6 @@ export function TodoComposerSheet({
               numberOfLines={3}
               autoCapitalize="none"
               autoCorrect={false}
-              selectionColor={tintColor}
               textAlignVertical="top"
               style={[styles.detailInput, { color: textColor, width: fieldWidth }]}
             />
@@ -184,8 +183,7 @@ export function TodoComposerSheet({
             <View style={styles.confirmRow}>
               <Host
                 colorScheme={isDark ? 'dark' : 'light'}
-                matchContents
-                seedColor={tintColor}>
+                matchContents>
                 <Button
                   label="확인"
                   onPress={handleSubmit}
@@ -199,7 +197,6 @@ export function TodoComposerSheet({
               visible={dateTarget !== null}
               title={dateTarget === 'deadline' ? '마감일' : '날짜'}
               value={selectedPickerDate}
-              tintColor={tintColor}
               onCancel={closeDatePicker}
               onConfirm={(selectedDate) => {
                 if (dateTarget === 'deadline') {
@@ -252,7 +249,7 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     elevation: 1,
     paddingBottom: 16,
-    paddingHorizontal: 32,
+    paddingHorizontal: CONTENT_INSET,
     paddingTop: 32,
     width: '100%',
     zIndex: 1,

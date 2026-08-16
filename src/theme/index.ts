@@ -1,5 +1,7 @@
 import { DarkTheme, DefaultTheme, useTheme, type Theme } from 'expo-router';
 
+export { systemAccent } from './system-accent';
+
 /**
  * 앱 전역 색상 테마.
  *
@@ -14,12 +16,7 @@ import { DarkTheme, DefaultTheme, useTheme, type Theme } from 'expo-router';
  *   `lightNavigationTheme` / `darkNavigationTheme`
  */
 
-/** 브랜드 원색. app.config.ts 의 BRAND_COLOR / BRAND_INK 과 동일한 값. */
-export const BRAND = {
-  green: '#2DA54E',
-  greenOnDark: '#5FD37F',
-  ink: '#181718',
-} as const;
+const INK = '#181718';
 
 /** iOS 시스템 기본 회색(라이트) — systemGray6 / systemGroupedBackground 와 동일한 값. */
 export const APPLE_SYSTEM_GRAY_6 = '#F2F2F7';
@@ -43,8 +40,6 @@ export type AppColors = {
   textMuted: string;
   /** 구분선 */
   border: string;
-  /** 브랜드 강조색 (탭 tint, 링크 등) */
-  tint: string;
   /** 배지·알림 */
   notification: string;
 };
@@ -53,21 +48,19 @@ export const lightColors: AppColors = {
   background: '#FFFFFF',
   surface: '#FFFFFF',
   surfaceMuted: APPLE_SYSTEM_GRAY_6,
-  text: BRAND.ink,
+  text: INK,
   textMuted: 'rgba(24, 23, 24, 0.55)',
   border: 'rgba(24, 23, 24, 0.08)',
-  tint: BRAND.green,
   notification: '#FF3B30',
 };
 
 export const darkColors: AppColors = {
-  background: BRAND.ink,
+  background: INK,
   surface: '#201F20',
   surfaceMuted: '#262526',
   text: '#F7F7F7',
   textMuted: 'rgba(247, 247, 247, 0.6)',
   border: 'rgba(247, 247, 247, 0.12)',
-  tint: BRAND.greenOnDark,
   notification: '#FF453A',
 };
 
@@ -86,10 +79,6 @@ export type NativeAdColors = {
   textMuted: string;
   /** 카드 내부 구분선 */
   border: string;
-  /** CTA 버튼 배경 */
-  ctaBackground: string;
-  /** CTA 버튼 텍스트 */
-  ctaText: string;
 };
 
 /**
@@ -109,8 +98,6 @@ export function nativeAdColors(isDark: boolean): NativeAdColors {
     text: '#4D4D4D',
     textMuted: 'rgba(24, 23, 24, 0.55)',
     border: 'rgba(24, 23, 24, 0.10)',
-    ctaBackground: BRAND.green,
-    ctaText: '#FFFFFF',
   };
 }
 
@@ -134,7 +121,6 @@ function toNavigationTheme(base: Theme, colors: AppColors): Theme {
     ...base,
     colors: {
       ...base.colors,
-      primary: colors.tint,
       background: colors.background,
       card: colors.surface,
       text: colors.text,

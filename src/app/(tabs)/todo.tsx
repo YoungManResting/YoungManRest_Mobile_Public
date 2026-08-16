@@ -3,11 +3,11 @@ import { TodayTodoScreen } from '@/features/todo/TodayTodoScreen';
 import { TAB_TITLES } from './_constants';
 import { TabScreen } from './_components/TabScreen';
 
-/** 공통 탭 셸 아래의 플랜 리스트·FAB·입력 시트만 Expo UI 네이티브로 구성한다. */
+/** 공통 탭 셸 아래에서 광고와 플랜을 하나의 목록으로 렌더링한다. */
 export default function TodoScreen() {
   return (
-    // 스크롤을 NativePlanList(SwiftUI List / Compose LazyColumn)가 소유하므로 셸 스크롤을 끈다
-    <TabScreen title={TAB_TITLES.todo} scrollable={false}>
+    // 광고와 할 일을 하나의 FlatList에서 함께 스크롤하므로 공통 광고 슬롯은 숨긴다.
+    <TabScreen title={TAB_TITLES.todo} scrollable={false} showAd={false}>
       <TodayTodoScreen />
     </TabScreen>
   );

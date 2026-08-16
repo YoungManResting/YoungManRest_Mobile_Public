@@ -16,14 +16,12 @@ import {
   padding,
   presentationDetents,
   presentationDragIndicator,
-  tint,
 } from '@expo/ui/swift-ui/modifiers';
 
 type NativeDatePickerProps = {
   visible: boolean;
   title: string;
   value: Date;
-  tintColor: string;
   onCancel: () => void;
   onConfirm: (date: Date) => void;
 };
@@ -32,7 +30,6 @@ export function NativeDatePicker({
   visible,
   title,
   value,
-  tintColor,
   onCancel,
   onConfirm,
 }: NativeDatePickerProps) {
@@ -63,7 +60,7 @@ export function NativeDatePicker({
               <Button
                 label="완료"
                 onPress={() => onConfirm(draft)}
-                modifiers={[buttonStyle('borderedProminent'), tint(tintColor)]}
+                modifiers={[buttonStyle('borderedProminent')]}
               />
             </HStack>
             <DatePicker
@@ -71,7 +68,7 @@ export function NativeDatePicker({
               selection={draft}
               displayedComponents={['date']}
               onDateChange={setDraft}
-              modifiers={[datePickerStyle('graphical'), tint(tintColor)]}
+              modifiers={[datePickerStyle('graphical')]}
             />
           </VStack>
         </Group>

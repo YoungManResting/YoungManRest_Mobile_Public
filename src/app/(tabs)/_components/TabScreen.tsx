@@ -37,6 +37,8 @@ export type TabScreenProps = {
   scrollable?: boolean;
   /** `scrollable` 일 때 기본 contentContainerStyle 에 덧씌운다 */
   contentContainerStyle?: StyleProp<ViewStyle>;
+  /** 광고를 콘텐츠 안에 직접 배치하는 화면은 공통 광고 슬롯을 숨긴다. */
+  showAd?: boolean;
   /** 광고 아래에 놓이는 화면 본문 */
   children?: ReactNode;
 };
@@ -45,6 +47,7 @@ export function TabScreen({
   title,
   scrollable = true,
   contentContainerStyle,
+  showAd = true,
   children,
 }: TabScreenProps) {
   const colors = useAppColors();
@@ -59,13 +62,13 @@ export function TabScreen({
             contentContainerStyle={[styles.scrollContent, contentContainerStyle]}
             contentInsetAdjustmentBehavior="automatic">
             {/* 메인 영역의 첫 요소 — 로드된 광고가 없으면 렌더링되지 않는다 */}
-            <NativeAdCard />
+            {showAd ? <NativeAdCard /> : null}
             {children}
           </ScrollView>
         </View>
       ) : (
         <>
-          <NativeAdCard style={styles.fixedAd} />
+          {showAd ? <NativeAdCard style={styles.fixedAd} /> : null}
           <View style={styles.main}>{children}</View>
         </>
       )}

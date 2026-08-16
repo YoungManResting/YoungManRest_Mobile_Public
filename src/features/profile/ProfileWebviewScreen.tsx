@@ -8,7 +8,7 @@ import {
 
 import { useStackContentTopInset } from '@/components/navigation/StackContentLayout';
 import { webviewSessionHeaders } from '@/auth/api';
-import { useAppColors } from '@/theme';
+import { systemAccent, useAppColors } from '@/theme';
 
 import { ProfileWebviewFallback } from './ProfileWebviewFallback';
 import { profileWebviewUrl, webOrigin, type ProfileWebviewSlug } from './webview-pages';
@@ -123,7 +123,7 @@ export function WebviewScreen({
 
       {loading && !failed ? (
         <View pointerEvents="none" style={styles.overlay}>
-          <ActivityIndicator color={colors.tint} />
+          <ActivityIndicator />
         </View>
       ) : null}
 
@@ -137,7 +137,7 @@ export function WebviewScreen({
             onPress={retry}
             style={({ pressed }) => [
               styles.retry,
-              { backgroundColor: colors.tint, opacity: pressed ? 0.85 : 1 },
+              { backgroundColor: systemAccent, opacity: pressed ? 0.85 : 1 },
             ]}>
             <Text style={styles.retryLabel}>다시 시도</Text>
           </Pressable>
