@@ -33,6 +33,5 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 28,
     paddingHorizontal: 20,
-    paddingTop: 12,
   },
 });

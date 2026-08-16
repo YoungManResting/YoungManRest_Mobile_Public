@@ -1,5 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { NativeAdCard } from '@/components/ads';
 import { StudyWebviewContent } from '@/features/study/StudyWebviewContent';
@@ -10,8 +9,6 @@ import { TabHeader } from './_components/TabHeader';
 
 /** 스터디 탭 — 웹뷰 전용 스터디 루트(`/webview/study`)를 표시한다. */
 export default function StudyScreen() {
-  const insets = useSafeAreaInsets();
-
   return (
     <View style={styles.screen}>
       <TabHeader title={TAB_TITLES.study} />
@@ -20,19 +17,6 @@ export default function StudyScreen() {
           <NativeAdCard />
           <StudyWebviewContent url={webviewUrl('/webview/study')} />
         </ScrollView>
-      </View>
-      <View
-        pointerEvents="box-none"
-        style={[styles.createButtonLayer, { bottom: insets.bottom + 12 }]}>
-        <Pressable
-          accessibilityLabel="새 스터디 만들기"
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.createButton,
-            { opacity: pressed ? 0.85 : 1 },
-          ]}>
-          <Text style={styles.createButtonLabel}>새 스터디 만들기</Text>
-        </Pressable>
       </View>
     </View>
   );
@@ -47,25 +31,7 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: 12,
-    paddingBottom: 76,
+    paddingBottom: 28,
     paddingHorizontal: 20,
-    paddingTop: 12,
-  },
-  createButtonLayer: {
-    left: 20,
-    position: 'absolute',
-    right: 20,
-  },
-  createButton: {
-    alignItems: 'center',
-    backgroundColor: '#0078D4',
-    borderRadius: 24,
-    height: 48,
-    justifyContent: 'center',
-  },
-  createButtonLabel: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
   },
 });

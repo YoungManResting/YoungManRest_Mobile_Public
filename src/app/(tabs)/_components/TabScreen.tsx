@@ -85,7 +85,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 32,
     paddingHorizontal: CONTENT_INSET,
-    paddingTop: 12,
   },
   fixedAd: {
     marginHorizontal: CONTENT_INSET,

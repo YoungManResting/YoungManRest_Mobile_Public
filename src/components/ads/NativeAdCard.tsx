@@ -76,7 +76,7 @@ export const NativeAdCard = memo(function NativeAdCard({ style, unitId }: Native
   const { nativeAd, renderKey } = useNativeAd({ unitId });
 
   return (
-    <View style={[style, styles.slot]}>
+    <View style={[style, styles.slot, { backgroundColor: colors.surface }]}>
       {nativeAd ? (
         <NativeAdView
           key={renderKey}
@@ -167,7 +167,9 @@ function NativeAdCardContent({ colors, nativeAd }: { colors: NativeAdColors; nat
 
 const styles = StyleSheet.create({
   slot: {
+    borderRadius: CARD_BORDER_RADIUS,
     height: NATIVE_AD_CARD_HEIGHT,
+    overflow: 'hidden',
   },
   card: {
     borderRadius: CARD_BORDER_RADIUS,
