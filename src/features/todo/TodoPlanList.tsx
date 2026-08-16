@@ -40,6 +40,7 @@ export function TodoPlanList({
       keyExtractor={(item) => item.id}
       style={[styles.list, { backgroundColor }]}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator
       ListHeaderComponent={
         <>
           <NativeAdCard style={styles.ad} />
@@ -70,7 +71,7 @@ export function TodoPlanList({
               onPress={() => onOpen(item)}
               style={styles.titleButton}>
               <Text
-                numberOfLines={1}
+                numberOfLines={2}
                 style={[
                   styles.title,
                   { color: item.isCompleted ? mutedColor : textColor },
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 12,
-    minHeight: 78,
+    minHeight: 56,
     paddingHorizontal: CONTENT_INSET,
   },
   check: {
@@ -136,6 +137,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 17,
+    lineHeight: 24,
   },
   completed: {
     textDecorationLine: 'line-through',

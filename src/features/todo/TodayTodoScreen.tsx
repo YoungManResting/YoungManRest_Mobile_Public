@@ -14,7 +14,7 @@ type DeferredTodo = {
   index: number;
 };
 
-/** 네이티브 탭 바의 버튼 영역 높이. 홈 인디케이터 inset은 별도로 더한다. */
+/** 네이티브 탭 바의 버튼 영역 높이. */
 const TAB_BAR_CONTENT_HEIGHT = 56;
 const FAB_TAB_BAR_GAP = 24;
 
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   fab: {
     elevation: 2,
     position: 'absolute',
-    right: 0,
+    right: 20,
     zIndex: 2,
   },
   toastLayer: {
