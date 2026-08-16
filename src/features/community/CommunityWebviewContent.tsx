@@ -9,8 +9,20 @@ import { useAppColors } from '@/theme';
 
 const INITIAL_HEIGHT = 1;
 
+type CommunityPostMessage = {
+  type: 'community-post';
+  category: string;
+  slug: string;
+};
+
 /** 네이티브 ScrollView 안에서 문서 높이만큼 확장되는 커뮤니티 WebView. */
-export function CommunityWebviewContent({ url }: { url: string | null }) {
+export function CommunityWebviewContent({
+  url,
+  onOpenPost,
+}: {
+  url: string | null;
+  onOpenPost: (category: string, slug: string) => void;
+}) {
   const colors = useAppColors();
   const webViewRef = useRef<WebView>(null);
   const [height, setHeight] = useState(INITIAL_HEIGHT);
@@ -39,11 +51,18 @@ export function CommunityWebviewContent({ url }: { url: string | null }) {
   );
 
   const handleMessage = useCallback((event: { nativeEvent: { data: string } }) => {
-    const nextHeight = Number(event.nativeEvent.data);
+    const { data } = event.nativeEvent;
+    const post = parseCommunityPostMessage(data);
+    if (post) {
+      onOpenPost(post.category, post.slug);
+      return;
+    }
+
+    const nextHeight = Number(data);
     if (Number.isFinite(nextHeight) && nextHeight > 0) {
       setHeight(Math.ceil(nextHeight));
     }
-  }, []);
+  }, [onOpenPost]);
 
   if (!source) return null;
 
@@ -64,6 +83,30 @@ export function CommunityWebviewContent({ url }: { url: string | null }) {
       textZoom={100}
     />
   );
+}
+
+function parseCommunityPostMessage(value: string): CommunityPostMessage | null {
+  try {
+    const message: unknown = JSON.parse(value);
+    if (
+      typeof message === 'object' &&
+      message !== null &&
+      'type' in message &&
+      'category' in message &&
+      'slug' in message &&
+      message.type === 'community-post' &&
+      typeof message.category === 'string' &&
+      typeof message.slug === 'string' &&
+      message.category.length > 0 &&
+      message.slug.length > 0
+    ) {
+      return message as CommunityPostMessage;
+    }
+  } catch {
+    // 문서 높이 숫자 메시지는 JSON이 아니므로 무시하고 아래에서 처리한다.
+  }
+
+  return null;
 }
 
 function webviewSessionUrl(url: string, origin: string | null) {
