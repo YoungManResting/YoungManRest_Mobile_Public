@@ -8,13 +8,14 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
+
+import { initializeAdMob } from '@/ads/admob';
 
 import {
   cancelDailyReminder,
   hasNotificationPermission,
   isDailyReminderScheduled,
-  isPermissionBlocked,
   readReminderPreference,
   requestNotificationPermission,
   scheduleDailyReminder,
@@ -38,8 +39,6 @@ type NotificationStoreValue = {
   enabled: boolean;
   /** 첫 복원이 끝나기 전 — 토글을 잘못된 값으로 잠깐 보여주지 않도록 쓴다 */
   initializing: boolean;
-  /** 권한이 거부되어 앱에서 다시 물을 수 없는 상태 (OS 설정에서만 변경 가능) */
-  permissionBlocked: boolean;
   /**
    * 토글 조작. 켤 때 권한이 필요하면 요청하고, 끝까지 허용되지 않으면 `false` 를 돌려준다
    * (호출한 화면이 안내를 띄울 수 있도록).
@@ -49,10 +48,20 @@ type NotificationStoreValue = {
 
 const NotificationStoreContext = createContext<NotificationStoreValue | null>(null);
 
+/**
+ * iOS 는 앱 실행 직후 AdMob 초기화가 ATT 권한 대화상자를 띄운다. 시스템 대화상자가 겹치면
+ * 나중에 요청한 쪽이 표시되지 않을 수 있으므로, 최초 실행의 알림 권한 요청은 ATT 흐름이
+ * 끝난 뒤로 미룬다. `initializeAdMob()` 은 중복 호출 시 같은 Promise 를 돌려주므로
+ * 여기서 호출해도 초기화가 두 번 일어나지 않는다.
+ */
+async function waitForTrackingPrompt(): Promise<void> {
+  if (Platform.OS !== 'ios') return;
+  await initializeAdMob().catch(() => {});
+}
+
 export function NotificationProvider({ children }: PropsWithChildren) {
   const [enabled, setEnabledState] = useState(false);
   const [initializing, setInitializing] = useState(true);
-  const [permissionBlocked, setPermissionBlocked] = useState(false);
   /** 사용자가 저장한 선택값 — 권한과 별개로 기억해 둔다 */
   const preferenceRef = useRef(false);
 
@@ -66,6 +75,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
 
         // 최초 실행 — 켜진 상태를 기본값으로 두고 권한을 요청한다.
         if (stored === null) {
+          await waitForTrackingPrompt();
           const granted = await requestNotificationPermission();
           await writeReminderPreference(granted);
           if (granted) await scheduleDailyReminder();
@@ -73,7 +83,6 @@ export function NotificationProvider({ children }: PropsWithChildren) {
           if (!active) return;
           preferenceRef.current = granted;
           setEnabledState(granted);
-          setPermissionBlocked(!granted);
           return;
         }
 
@@ -84,7 +93,6 @@ export function NotificationProvider({ children }: PropsWithChildren) {
           await cancelDailyReminder();
           if (!active) return;
           setEnabledState(false);
-          setPermissionBlocked(await isPermissionBlocked());
           return;
         }
 
@@ -99,7 +107,6 @@ export function NotificationProvider({ children }: PropsWithChildren) {
 
         if (!active) return;
         setEnabledState(granted);
-        setPermissionBlocked(!granted);
       } catch (error: unknown) {
         console.warn('[notifications] 아침 알림 복원 실패', error);
       } finally {
@@ -118,12 +125,10 @@ export function NotificationProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
+      if (!preferenceRef.current) return;
 
       void (async () => {
         const granted = await hasNotificationPermission();
-        setPermissionBlocked(!granted && (await isPermissionBlocked()));
-
-        if (!preferenceRef.current) return;
 
         if (granted) {
           if (!(await isDailyReminderScheduled())) await scheduleDailyReminder();
@@ -143,15 +148,13 @@ export function NotificationProvider({ children }: PropsWithChildren) {
       setEnabledState(false);
       await writeReminderPreference(false);
       await cancelDailyReminder();
-      setPermissionBlocked(await isPermissionBlocked());
       return true;
     }
 
     const granted = await requestNotificationPermission();
     if (!granted) {
-      // 권한이 없으면 켤 수 없다. 저장값은 건드리지 않고 차단 상태만 알린다.
+      // 권한이 없으면 켤 수 없다. 저장값은 건드리지 않는다.
       setEnabledState(false);
-      setPermissionBlocked(true);
       return false;
     }
 
@@ -159,13 +162,12 @@ export function NotificationProvider({ children }: PropsWithChildren) {
     await writeReminderPreference(true);
     const scheduled = await scheduleDailyReminder();
     setEnabledState(scheduled);
-    setPermissionBlocked(false);
     return scheduled;
   }, []);
 
   const value = useMemo(
-    () => ({ enabled, initializing, permissionBlocked, setEnabled }),
-    [enabled, initializing, permissionBlocked, setEnabled],
+    () => ({ enabled, initializing, setEnabled }),
+    [enabled, initializing, setEnabled],
   );
 
   return (

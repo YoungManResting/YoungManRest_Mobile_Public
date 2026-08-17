@@ -18,10 +18,8 @@ import { Chevron } from './Chevron';
 export type SettingsRowProps = {
   /** 행 제목 */
   label: string;
-  /** 우측에 표시할 보조 값 (예: 앱 버전, 캐시 용량) */
+  /** 우측에 표시할 보조 값 (예: 앱 버전, 캐시 용량, 알림 발송 시각) */
   value?: string;
-  /** 레이블 아래 보조 설명 */
-  description?: string;
   /** 우측에 놓을 컨트롤 (예: `Switch`) — `onPress` 와 함께 쓰지 않는다 */
   accessory?: ReactNode;
   /** 우측 이동 표시 여부 — 기본값은 `onPress` 가 있고 `accessory` 가 없을 때 true */
@@ -36,7 +34,6 @@ const MIN_HEIGHT = 48;
 export function SettingsRow({
   label,
   value,
-  description,
   accessory,
   showChevron,
   destructive = false,
@@ -49,19 +46,12 @@ export function SettingsRow({
 
   const content = (pressed: boolean) => (
     <View style={[styles.row, pressed && { backgroundColor: colors.border }]}>
-      <View style={styles.labelBlock}>
-        <Text
-          numberOfLines={1}
-          maxFontSizeMultiplier={1.6}
-          style={[styles.label, { color: labelColor }]}>
-          {label}
-        </Text>
-        {description ? (
-          <Text maxFontSizeMultiplier={1.6} style={[styles.description, { color: colors.textMuted }]}>
-            {description}
-          </Text>
-        ) : null}
-      </View>
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.6}
+        style={[styles.label, { color: labelColor }]}>
+        {label}
+      </Text>
 
       <View style={styles.accessory}>
         {value ? (
@@ -107,20 +97,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   label: {
+    flex: 1,
     fontSize: 17,
     fontWeight: '500',
     ...Platform.select({
       ios: { letterSpacing: -0.2 },
       default: {},
     }),
-  },
-  labelBlock: {
-    flex: 1,
-    gap: 2,
-  },
-  description: {
-    fontSize: 13,
-    lineHeight: 18,
   },
   accessory: {
     alignItems: 'center',

@@ -89,11 +89,6 @@ export async function requestNotificationPermission(): Promise<boolean> {
 }
 
 /** 사용자가 OS 설정에서 직접 알림을 다시 켜야 하는 상태인지. */
-export async function isPermissionBlocked(): Promise<boolean> {
-  const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
-  return !granted && !canAskAgain;
-}
-
 async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
 
@@ -121,12 +116,12 @@ export async function scheduleDailyReminder(): Promise<boolean> {
     content: {
       ...REMINDER_CONTENT,
       sound: true,
-      ...(Platform.OS === 'android' ? { channelId: CHANNEL_ID } : {}),
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour: REMINDER_HOUR,
       minute: REMINDER_MINUTE,
+      // 채널은 Android 전용이며 iOS 에서는 무시된다.
       ...(Platform.OS === 'android' ? { channelId: CHANNEL_ID } : {}),
     },
   });
@@ -144,7 +139,9 @@ export async function isDailyReminderScheduled(): Promise<boolean> {
   return scheduled.some((request) => request.identifier === REMINDER_IDENTIFIER);
 }
 
-/** `08:50` 처럼 화면에 표시할 발송 시각 문자열. */
+/** 화면에 표시할 발송 시각 — `매일 08시 50분` */
 export function formatReminderTime(): string {
-  return `${String(REMINDER_HOUR).padStart(2, '0')}:${String(REMINDER_MINUTE).padStart(2, '0')}`;
+  const hour = String(REMINDER_HOUR).padStart(2, '0');
+  const minute = String(REMINDER_MINUTE).padStart(2, '0');
+  return `매일 ${hour}시 ${minute}분`;
 }

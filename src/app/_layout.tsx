@@ -11,6 +11,7 @@ import { initializeAdMob, NATIVE_AD_UNIT_ID } from '@/ads/admob';
 import { clearPreloadedNativeAds, preloadNativeAd } from '@/ads/native-ad-cache';
 import { appColors, navigationTheme } from '@/theme';
 import { SessionProvider, useSession } from '@/auth/session';
+import { NotificationProvider } from '@/features/notifications/NotificationStore';
 import { TodoProvider } from '@/features/todo/TodoStore';
 
 // 첫 React 프레임이 준비될 때까지 네이티브 스플래시를 유지한다.
@@ -19,9 +20,11 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   return (
     <SessionProvider>
-      <TodoProvider>
-        <AuthenticatedRootLayout />
-      </TodoProvider>
+      <NotificationProvider>
+        <TodoProvider>
+          <AuthenticatedRootLayout />
+        </TodoProvider>
+      </NotificationProvider>
     </SessionProvider>
   );
 }
