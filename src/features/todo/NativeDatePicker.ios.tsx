@@ -6,10 +6,12 @@ import {
   Group,
   Host,
   HStack,
+  Image,
   Spacer,
   VStack,
 } from '@expo/ui/swift-ui';
 import {
+  accessibilityLabel,
   buttonStyle,
   datePickerStyle,
   environment,
@@ -56,13 +58,25 @@ export function NativeDatePicker({
           ]}>
           <VStack spacing={16}>
             <HStack>
-              <Button label="취소" onPress={onCancel} modifiers={[buttonStyle('plain')]} />
+              <Button
+                onPress={onCancel}
+                modifiers={[
+                  buttonStyle('plain'),
+                  frame({ width: 44, height: 44 }),
+                  accessibilityLabel('닫기'),
+                ]}>
+                <Image systemName="xmark" size={17} />
+              </Button>
               <Spacer />
               <Button
-                label="완료"
                 onPress={() => onConfirm(draft)}
-                modifiers={[buttonStyle('borderedProminent')]}
-              />
+                modifiers={[
+                  buttonStyle('plain'),
+                  frame({ width: 44, height: 44 }),
+                  accessibilityLabel('완료'),
+                ]}>
+                <Image systemName="checkmark" size={17} />
+              </Button>
             </HStack>
             <DatePicker
               title={title}
