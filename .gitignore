@@ -78,6 +78,7 @@ coverage/
 *.cer
 *.certSigningRequest
 credentials.json
+build_artifact/
 google-services.json
 GoogleService-Info.plist
 api-key*.json

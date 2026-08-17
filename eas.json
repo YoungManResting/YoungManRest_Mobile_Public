@@ -25,6 +25,7 @@
     },
     "production": {
       "environment": "production",
+      "credentialsSource": "local",
       "autoIncrement": true,
       "env": {
         "APP_VARIANT": "production"
