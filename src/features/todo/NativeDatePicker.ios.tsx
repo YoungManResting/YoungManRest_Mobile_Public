@@ -12,6 +12,7 @@ import {
 import {
   buttonStyle,
   datePickerStyle,
+  environment,
   frame,
   padding,
   presentationDetents,
@@ -68,7 +69,7 @@ export function NativeDatePicker({
               selection={draft}
               displayedComponents={['date']}
               onDateChange={setDraft}
-              modifiers={[datePickerStyle('graphical')]}
+              modifiers={[datePickerStyle('graphical'), environment('locale', 'ko_KR')]}
             />
           </VStack>
         </Group>
