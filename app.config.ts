@@ -12,6 +12,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 type AppVariant = 'development' | 'production';
 
 const APP_VARIANT: AppVariant = process.env.APP_VARIANT === 'production' ? 'production' : 'development';
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
 const IS_DEV = APP_VARIANT === 'development';
 const SPLASH_BACKGROUND = '#2DA54E';
 
@@ -117,6 +118,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: false,
     icon: './src/asset/icon.png',
     backgroundColor: '#FFFFFF',
+    // 웹뷰의 Sign in with Apple JS가 이 App ID를 primary App ID로 사용한다.
+    // Apple Developer Portal의 capability를 EAS가 비활성화하지 않도록 entitlement를 명시한다.
+    entitlements: {
+      'com.apple.developer.applesignin': ['Default'],
+    },
     infoPlist: {
       GADNativeAdValidatorEnabled: false,
       ITSAppUsesNonExemptEncryption: false,
@@ -218,6 +224,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   extra: {
     appVariant: APP_VARIANT,
-    ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
+    eas: { projectId: EAS_PROJECT_ID },
   },
 });
