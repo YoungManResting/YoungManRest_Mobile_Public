@@ -1,12 +1,13 @@
 import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { NativeAdCard } from '@/components/ads';
 import { useStackContentTopInset } from '@/components/navigation/StackContentLayout';
-import { systemAccent, useAppColors } from '@/theme';
+import { useAppColors } from '@/theme';
 
 import { formatFullDate } from './date-utils';
+import { NativeTodoProgressRing } from './NativeTodoProgressRing';
 import { TODO_CONTENT_INSET, TodoPlanRow } from './TodoPlanRow';
 import { TodoComposerSheet } from './TodoComposerSheet';
 import { useTodoStore } from './TodoStore';
@@ -86,11 +87,7 @@ export function TodoAllDatesScreen() {
         renderSectionHeader={({ section }) => (
           <View style={[styles.sectionHeader, { backgroundColor: colors.background }]}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{section.title}</Text>
-            <ActivityIndicator
-              accessibilityLabel={`할 일 ${Math.round(section.progress * 100)}% 완료`}
-              color={systemAccent}
-              size="small"
-            />
+            <NativeTodoProgressRing progress={section.progress} />
           </View>
         )}
         renderItem={({ item, index, section }) => (

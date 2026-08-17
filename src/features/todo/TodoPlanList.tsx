@@ -1,8 +1,7 @@
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { NativeAdCard } from '@/components/ads';
-import { systemAccent } from '@/theme';
-
+import { NativeTodoProgressRing } from './NativeTodoProgressRing';
 import { TODO_CONTENT_INSET, TodoPlanRow } from './TodoPlanRow';
 import type { TodoItem } from './types';
 
@@ -45,11 +44,7 @@ export function TodoPlanList({
           <NativeAdCard style={styles.ad} />
           <View style={styles.header}>
             <Text style={[styles.date, { color: mutedColor }]}>{dateLabel}</Text>
-            <ActivityIndicator
-              accessibilityLabel={`할 일 ${Math.round(progress * 100)}% 완료`}
-              color={systemAccent}
-              size="small"
-            />
+            <NativeTodoProgressRing progress={progress} />
           </View>
         </>
       }

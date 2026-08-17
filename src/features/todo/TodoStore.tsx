@@ -40,6 +40,9 @@ export function TodoProvider({ children }: PropsWithChildren) {
       .then((todos) => {
         if (active) setItems(todos);
       })
+      .catch(() => {
+        if (active) setItems([]);
+      })
       .finally(() => {
         if (active) setLoading(false);
       });

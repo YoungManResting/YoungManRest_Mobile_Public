@@ -31,12 +31,25 @@ export async function authenticatedFetch(path: string, init?: RequestInit) {
   if (!sessionToken) {
     throw new Error('로그인이 필요합니다.');
   }
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const headers = new Headers(init?.headers);
+  headers.set(SESSION_HEADER, sessionToken);
+
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const csrfResponse = await fetch(`${apiBaseUrl()}/api/auth/csrf`, {
+      headers: { [SESSION_HEADER]: sessionToken },
+    });
+    if (!csrfResponse.ok) {
+      if (csrfResponse.status === 401) await clearSession();
+      throw new Error(await errorMessage(csrfResponse));
+    }
+    const csrf = (await csrfResponse.json()) as CsrfToken;
+    headers.set(csrf.headerName, csrf.token);
+  }
+
   const response = await fetch(`${apiBaseUrl()}${path}`, {
     ...init,
-    headers: {
-      ...init?.headers,
-      [SESSION_HEADER]: sessionToken,
-    },
+    headers,
   });
   if (response.status === 401) await clearSession();
   return response;
@@ -94,12 +107,8 @@ export async function exchangeMobileSession(input: {
 export async function logOut() {
   try {
     if (!sessionToken) return;
-    const csrfResponse = await authenticatedFetch('/api/auth/csrf');
-    if (!csrfResponse.ok) throw new Error(await errorMessage(csrfResponse));
-    const csrf = (await csrfResponse.json()) as CsrfToken;
     const response = await authenticatedFetch('/api/auth/logout', {
       method: 'POST',
-      headers: { [csrf.headerName]: csrf.token },
     });
     if (!response.ok) throw new Error(await errorMessage(response));
   } finally {

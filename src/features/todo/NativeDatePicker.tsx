@@ -2,6 +2,7 @@ type NativeDatePickerProps = {
   visible: boolean;
   title: string;
   value: Date;
+  minimumDate?: Date;
   onCancel: () => void;
   onConfirm: (date: Date) => void;
 };

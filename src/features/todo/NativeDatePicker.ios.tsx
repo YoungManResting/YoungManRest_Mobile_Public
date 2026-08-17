@@ -25,6 +25,7 @@ type NativeDatePickerProps = {
   visible: boolean;
   title: string;
   value: Date;
+  minimumDate?: Date;
   onCancel: () => void;
   onConfirm: (date: Date) => void;
 };
@@ -33,6 +34,7 @@ export function NativeDatePicker({
   visible,
   title,
   value,
+  minimumDate,
   onCancel,
   onConfirm,
 }: NativeDatePickerProps) {
@@ -81,6 +83,7 @@ export function NativeDatePicker({
             <DatePicker
               title={title}
               selection={draft}
+              range={minimumDate ? { start: minimumDate } : undefined}
               displayedComponents={['date']}
               onDateChange={setDraft}
               modifiers={[datePickerStyle('graphical'), environment('locale', 'ko_KR')]}

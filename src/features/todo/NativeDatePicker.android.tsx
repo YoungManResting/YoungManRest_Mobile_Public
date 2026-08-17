@@ -4,6 +4,7 @@ type NativeDatePickerProps = {
   visible: boolean;
   title: string;
   value: Date;
+  minimumDate?: Date;
   onCancel: () => void;
   onConfirm: (date: Date) => void;
 };
@@ -11,6 +12,7 @@ type NativeDatePickerProps = {
 export function NativeDatePicker({
   visible,
   value,
+  minimumDate,
   onCancel,
   onConfirm,
 }: NativeDatePickerProps) {
@@ -20,6 +22,7 @@ export function NativeDatePicker({
     <Host matchContents>
       <DatePickerDialog
         initialDate={value.toISOString()}
+        selectableDates={minimumDate ? { start: minimumDate } : undefined}
         confirmButtonLabel="완료"
         dismissButtonLabel="취소"
         onDateSelected={onConfirm}
