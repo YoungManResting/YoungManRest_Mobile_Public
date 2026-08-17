@@ -1,11 +1,10 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { NativeAdCard } from '@/components/ads';
+import { TabHeader } from '@/components/navigation/TabHeader';
+import { TAB_TITLES } from '@/components/navigation/tabs';
 import { HomeWebviewContent } from '@/features/home/HomeWebviewContent';
 import { webviewUrl } from '@/features/profile/webview-pages';
-
-import { TAB_TITLES } from './_constants';
-import { TabHeader } from './_components/TabHeader';
 
 /** 홈 탭 — 웹뷰 전용 홈 루트(`/webview/home`)를 표시한다. */
 export default function HomeScreen() {

@@ -3,11 +3,10 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { NativeAdCard } from '@/components/ads';
+import { TabHeader } from '@/components/navigation/TabHeader';
+import { TAB_TITLES } from '@/components/navigation/tabs';
 import { CommunityWebviewContent } from '@/features/community/CommunityWebviewContent';
 import { webviewUrl } from '@/features/profile/webview-pages';
-
-import { TAB_TITLES } from './_constants';
-import { TabHeader } from './_components/TabHeader';
 
 /** 커뮤니티 탭 — 웹뷰 전용 커뮤니티 루트(`/webview/community`)를 표시한다. */
 export default function CommunityScreen() {

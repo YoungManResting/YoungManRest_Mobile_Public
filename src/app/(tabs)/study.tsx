@@ -3,11 +3,10 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { NativeAdCard } from '@/components/ads';
-import { StudyWebviewContent } from '@/features/study/StudyWebviewContent';
+import { TabHeader } from '@/components/navigation/TabHeader';
+import { TAB_TITLES } from '@/components/navigation/tabs';
 import { webviewUrl } from '@/features/profile/webview-pages';
-
-import { TAB_TITLES } from './_constants';
-import { TabHeader } from './_components/TabHeader';
+import { StudyWebviewContent } from '@/features/study/StudyWebviewContent';
 
 /** 스터디 탭 — 웹뷰 전용 스터디 루트(`/webview/study`)를 표시한다. */
 export default function StudyScreen() {

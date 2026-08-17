@@ -1,6 +1,6 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 
-import { TAB_TITLES } from './_constants';
+import { TAB_TITLES } from '@/components/navigation/tabs';
 
 /**
  * SDK 57 네이티브 탭바 (expo-router/unstable-native-tabs)

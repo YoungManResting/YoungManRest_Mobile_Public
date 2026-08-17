@@ -1,9 +1,11 @@
 /**
  * 탭 공통 상수.
- * `_` 접두사 파일이므로 expo-router 가 라우트로 인식하지 않는다.
  *
- * 탭바 라벨(`_layout.tsx`)과 화면 헤더 타이틀(`TabHeader`)이 같은 값을 쓰도록
+ * 탭바 라벨(`(tabs)/_layout.tsx`)과 화면 헤더 타이틀(`TabHeader`)이 같은 값을 쓰도록
  * 여기 한 곳에서만 정의한다.
+ *
+ * expo-router 는 `src/app` 안의 모든 `.ts(x)` 를 라우트로 스캔하므로
+ * (`_` 접두사는 `_layout` 외에는 예외가 아니다) 라우트가 아닌 파일은 `app` 밖에 둔다.
  */
 
 export const TAB_NAMES = ['home', 'todo', 'study', 'community', 'profile'] as const;

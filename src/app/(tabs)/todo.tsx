@@ -2,11 +2,10 @@ import { Host, Icon } from '@expo/ui';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { TabScreen } from '@/components/navigation/TabScreen';
+import { TAB_TITLES } from '@/components/navigation/tabs';
 import { TodayTodoScreen } from '@/features/todo/TodayTodoScreen';
 import { useAppColors } from '@/theme';
-
-import { TAB_TITLES } from './_constants';
-import { TabScreen } from './_components/TabScreen';
 
 const CALENDAR_ICON = Icon.select({
   ios: 'calendar',
