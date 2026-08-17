@@ -14,7 +14,9 @@ type AppVariant = 'development' | 'production';
 const APP_VARIANT: AppVariant = process.env.APP_VARIANT === 'production' ? 'production' : 'development';
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
 const IS_DEV = APP_VARIANT === 'development';
-const SPLASH_BACKGROUND = '#2DA54E';
+/** 쉬었음 브랜드 원색 — 스플래시 배경과 알림 아이콘 강조색에 공유한다 (src/theme 의 BRAND_GREEN 과 동일) */
+const BRAND_GREEN = '#2DA54E';
+const SPLASH_BACKGROUND = BRAND_GREEN;
 
 const APP_NAME = IS_DEV ? '쉬었음(dev)' : '쉬었음';
 const BUNDLE_ID = IS_DEV ? 'com.rested.app.dev' : 'com.rested.app';
@@ -164,6 +166,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-secure-store',
     // Android 의 userInterfaceStyle / iOS 의 backgroundColor 적용에 필요
     'expo-system-ui',
+    // 로컬 알림(매일 아침 알림). 원격 푸시를 쓰지 않으므로 FCM/APNs 설정은 필요하지 않다.
+    // color 는 Android 알림 트레이의 아이콘 강조색이며, 아이콘은 지정하지 않으면 앱 아이콘을 쓴다.
+    ['expo-notifications', { color: BRAND_GREEN }],
     [
       'expo-splash-screen',
       {

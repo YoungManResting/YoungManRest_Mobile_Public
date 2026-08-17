@@ -15,7 +15,8 @@ import { profileWebviewHref, type ProfileWebviewSlug } from './webview-pages';
  * 여기서는 섹션만 순서대로 나열한다.
  *
  * 웹 문서로 처리하는 항목(프로필 관리·포트폴리오·약관·정책·피드백)은 `/profile/<슬러그>` 웹뷰로 push 한다.
- * 알림 관리는 네이티브 구현이 필요하다. 앱 캐시는 앱의 cache 디렉터리를 기준으로 표시·삭제한다.
+ * 알림 관리는 네이티브 화면(`/profile/notification`)으로 push 한다. 앱 캐시는 앱의 cache 디렉터리를
+ * 기준으로 표시·삭제한다.
  */
 
 /** app.config.ts 의 `version` (예: 8.2026.001) */
@@ -73,8 +74,7 @@ export function ProfileSettingsScreen() {
       </SettingsSection>
 
       <SettingsSection title="앱 정보">
-        {/* TODO: 알림 설정 화면 (권한 상태 + 카테고리별 토글) */}
-        <SettingsRow label="알림 관리" showChevron />
+        <SettingsRow label="알림 관리" onPress={() => router.push('/profile/notification')} />
         <SettingsRow label="앱 버전" value={APP_VERSION} />
         <SettingsRow
           label="앱 캐시 데이터"
