@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAppColors } from '@/theme';
 
-import { addDays, formatFullDate, isSameDay, startOfDay } from './date-utils';
+import { addDays, formatFullDate, getBusinessTodayKey } from './date-utils';
 import { NativeTodoFab } from './NativeTodoFab';
 import { TodoPlanList } from './TodoPlanList';
 import { TodoComposerSheet } from './TodoComposerSheet';
@@ -11,8 +11,8 @@ import { useTodoStore } from './TodoStore';
 import type { TodoDraft, TodoItem } from './types';
 
 type DeferredTodo = {
-  id: string;
-  originalDate: Date;
+  todoId: number;
+  originalDate: string;
 };
 
 /** 네이티브 탭 바의 버튼 영역 높이. */
@@ -28,12 +28,12 @@ export function TodayTodoScreen() {
   const [deferredTodo, setDeferredTodo] = useState<DeferredTodo | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const today = useMemo(() => startOfDay(new Date()), []);
+  const [today, setToday] = useState(getBusinessTodayKey);
   const todayItems = useMemo(
-    () => items.filter((item) => isSameDay(item.date, today)),
+    () => items.filter((item) => item.date === today),
     [items, today]
   );
-  const completedCount = todayItems.filter((item) => item.isCompleted).length;
+  const completedCount = todayItems.filter((item) => item.completed).length;
   const progress = todayItems.length ? completedCount / todayItems.length : 0;
   const dateLabel = useMemo(() => formatFullDate(today), [today]);
   const isDark = colors.background !== '#FFFFFF';
@@ -44,18 +44,22 @@ export function TodayTodoScreen() {
   }, []);
 
   useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setToday(getBusinessTodayKey());
+    });
     return () => {
+      subscription.remove();
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
   }, []);
 
   const deferTodo = useCallback(
-    (id: string) => {
-      const item = items.find((candidate) => candidate.id === id);
+    (todoId: number) => {
+      const item = items.find((candidate) => candidate.todoId === todoId);
       if (!item) return;
 
-      setDeferredTodo({ id, originalDate: item.date });
-      moveTodo(id, addDays(today, 1));
+      setDeferredTodo({ todoId, originalDate: item.date });
+      void moveTodo(todoId, addDays(today, 1));
       dismissToastLater();
     },
     [dismissToastLater, items, moveTodo, today]
@@ -64,7 +68,7 @@ export function TodayTodoScreen() {
   const undoDefer = useCallback(() => {
     if (!deferredTodo) return;
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    moveTodo(deferredTodo.id, deferredTodo.originalDate);
+    void moveTodo(deferredTodo.todoId, deferredTodo.originalDate);
     setDeferredTodo(null);
   }, [deferredTodo, moveTodo]);
 
@@ -74,13 +78,13 @@ export function TodayTodoScreen() {
   };
 
   const handleSaveTodo = (draft: TodoDraft) => {
-    saveTodo(editingItem?.id ?? null, draft);
+    void saveTodo(editingItem?.todoId ?? null, draft);
   };
 
   const showNativeActions = (item: TodoItem) => {
     Alert.alert(item.title, undefined, [
-      { text: '내일로', onPress: () => deferTodo(item.id) },
-      { text: '삭제', style: 'destructive', onPress: () => deleteTodo(item.id) },
+      { text: '내일로', onPress: () => deferTodo(item.todoId) },
+      { text: '삭제', style: 'destructive', onPress: () => void deleteTodo(item.todoId) },
       { text: '취소', style: 'cancel' },
     ]);
   };
@@ -130,6 +134,7 @@ export function TodayTodoScreen() {
           setEditingItem(null);
         }}
         onSubmit={handleSaveTodo}
+        onDelete={(todoId) => void deleteTodo(todoId)}
       />
     </View>
   );

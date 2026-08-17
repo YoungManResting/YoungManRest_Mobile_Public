@@ -20,6 +20,18 @@ const BUNDLE_ID = IS_DEV ? 'com.rested.app.dev' : 'com.rested.app';
 const SCHEME = IS_DEV ? 'rested-dev' : 'rested';
 
 /**
+ * react-native-google-mobile-ads 16.3.4 가 고정한 GMA SDK 와 호환되는 Pangle 어댑터.
+ * - Android: GMA 25.0.0 과 검증된 버전
+ * - iOS: GMA 13.1.0 에서 사용 가능한 버전
+ *
+ * 최신 어댑터는 더 높은 GMA SDK 를 요구할 수 있으므로 RN 광고 패키지를 올릴 때 함께 갱신한다.
+ * 출처: Google Mobile Ads Pangle mediation Android/iOS 호환성 표 (확인: 2026-08-17)
+ */
+const PANGLE_ANDROID_ADAPTER_VERSION = '7.9.1.1.0';
+const PANGLE_IOS_ADAPTER_VERSION = '7.9.0.6.0';
+const PANGLE_ANDROID_MAVEN_REPOSITORY = 'https://artifact.bytedance.com/repository/pangle/';
+
+/**
  * iOS App Tracking Transparency 안내 문구.
  * react-native-google-mobile-ads 와 expo-tracking-transparency 두 플러그인이
  * 동일한 Info.plist 키(NSUserTrackingUsageDescription)를 쓰므로 같은 값을 공유한다.
@@ -171,6 +183,26 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         skAdNetworkItems: SK_AD_NETWORK_ITEMS,
       },
     ],
+    // AdMob Pangle 입찰/워터폴 미디에이션 SDK + 어댑터.
+    // expo prebuild/EAS Local Build 때 Android Gradle 및 iOS Podfile 에 주입된다.
+    [
+      'expo-build-properties',
+      {
+        android: {
+          extraMavenRepos: [PANGLE_ANDROID_MAVEN_REPOSITORY],
+        },
+        ios: {
+          useFrameworks: 'static',
+          extraPods: [
+            {
+              name: 'GoogleMobileAdsMediationPangle',
+              version: PANGLE_IOS_ADAPTER_VERSION,
+            },
+          ],
+        },
+      },
+    ],
+    ['./plugins/with-pangle-android-adapter', { adapterVersion: PANGLE_ANDROID_ADAPTER_VERSION }],
     // iOS ATT 권한 요청 API + Android AD_ID 권한 선언
     [
       'expo-tracking-transparency',

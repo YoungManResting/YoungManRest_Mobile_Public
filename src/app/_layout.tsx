@@ -7,7 +7,8 @@ import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
-import { initializeAdMob } from '@/ads/admob';
+import { initializeAdMob, NATIVE_AD_UNIT_ID } from '@/ads/admob';
+import { clearPreloadedNativeAds, preloadNativeAd } from '@/ads/native-ad-cache';
 import { appColors, navigationTheme } from '@/theme';
 import { SessionProvider, useSession } from '@/auth/session';
 import { TodoProvider } from '@/features/todo/TodoStore';
@@ -32,9 +33,13 @@ function AuthenticatedRootLayout() {
 
   // AdMob 초기화(iOS 는 ATT 권한 요청 후). 앱 실행당 1회.
   useEffect(() => {
-    initializeAdMob().catch((error: unknown) => {
-      console.warn('[admob] 초기화 실패', error);
-    });
+    void initializeAdMob()
+      .then(() => preloadNativeAd(NATIVE_AD_UNIT_ID))
+      .catch((error: unknown) => {
+        console.warn('[admob] 초기화 실패', error);
+      });
+
+    return clearPreloadedNativeAds;
   }, []);
 
   // React 트리 밖의 루트 뷰 배경. 화면 전환·테마 전환 시 흰색/검은색이 스치는 것을 막는다.

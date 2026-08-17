@@ -1,11 +1,11 @@
 export type TodoItem = {
-  id: string;
+  todoId: number;
   title: string;
-  detail: string;
-  date: Date;
-  deadlineDate: Date | null;
-  isCompleted: boolean;
+  description: string;
+  date: string;
+  dueDate: string | null;
+  completed: boolean;
+  position: number;
 };
 
-export type TodoDraft = Omit<TodoItem, 'id' | 'isCompleted'>;
-
+export type TodoDraft = Pick<TodoItem, 'title' | 'description' | 'date' | 'dueDate'>;

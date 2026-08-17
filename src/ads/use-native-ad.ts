@@ -4,7 +4,8 @@ import { Platform } from 'react-native';
 import type { NativeAd } from 'react-native-google-mobile-ads';
 
 import { NATIVE_AD_UNIT_ID } from './admob';
-import { loadNativeAd } from './native-ad-request';
+import { acquireNativeAd, NATIVE_AD_MAX_AGE_MS, preloadNativeAd } from './native-ad-cache';
+import { isNoFillError } from './native-ad-request';
 
 /**
  * 네이티브 광고 1슬롯의 로딩·교체·해제를 담당하는 훅.
@@ -15,11 +16,9 @@ import { loadNativeAd } from './native-ad-request';
  *   (새 광고가 커밋된 뒤 정리되도록 effect cleanup 을 사용한다)
  */
 
-/** Google 권장: 캐시한 네이티브 광고는 1시간 후 폐기하고 새로 로드한다. */
-const NATIVE_AD_STALE_AFTER_MS = 60 * 60 * 1000;
-
-/** 로드 실패(주로 no-fill) 시 재시도 지연. 배열 길이만큼만 재시도한다. */
-const NATIVE_AD_RETRY_DELAYS_MS = [5_000, 15_000, 45_000] as const;
+/** 미디에이션 체인을 과도하게 재호출하지 않는 지수형 재시도(최대 4회). */
+const NATIVE_AD_RETRY_DELAYS_MS = [15_000, 30_000, 60_000, 120_000] as const;
+const RETRY_JITTER_RATIO = 0.2;
 
 const IS_SUPPORTED_PLATFORM = Platform.OS === 'ios' || Platform.OS === 'android';
 
@@ -46,11 +45,16 @@ export function useNativeAd({ unitId = NATIVE_AD_UNIT_ID }: UseNativeAdOptions =
 
   const shouldLoad = IS_SUPPORTED_PLATFORM && unitId.length > 0;
 
-  const inFlightRef = useRef(false);
+  const inFlightUnitIdsRef = useRef(new Set<string>());
   const isMountedRef = useRef(true);
+  const isFocusedRef = useRef(isFocused);
+  const unitIdRef = useRef(unitId);
   const renderKeyRef = useRef(0);
   const retryAttemptRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  isFocusedRef.current = isFocused;
+  unitIdRef.current = unitId;
 
   const clearRetryTimer = useCallback(() => {
     if (retryTimerRef.current === null) return;
@@ -81,55 +85,85 @@ export function useNativeAd({ unitId = NATIVE_AD_UNIT_ID }: UseNativeAdOptions =
     setEntry(null);
   }, [clearRetryTimer, unitId]);
 
+  useEffect(() => {
+    if (isFocused) retryAttemptRef.current = 0;
+    else clearRetryTimer();
+  }, [clearRetryTimer, isFocused]);
+
   // 재시도 예약. requestNativeAd 내부에서 호출되므로 ref 로 순환 참조를 피한다.
   const scheduleRetryRef = useRef<() => void>(() => {});
 
   const requestNativeAd = useCallback(async () => {
-    if (!shouldLoad || inFlightRef.current) return;
+    if (!shouldLoad || inFlightUnitIdsRef.current.has(unitId)) return;
 
-    inFlightRef.current = true;
+    inFlightUnitIdsRef.current.add(unitId);
     clearRetryTimer();
+    const requestedUnitId = unitId;
 
     try {
-      const nativeAd = await loadNativeAd(unitId);
+      const nextEntry = await acquireNativeAd(requestedUnitId);
 
-      // 로딩 중 언마운트되었으면 즉시 해제
-      if (!isMountedRef.current) {
-        nativeAd.destroy();
+      // 로딩 중 언마운트·화면 전환·광고 단위 변경 시 보이지 않을 광고는 즉시 해제한다.
+      if (
+        !isMountedRef.current ||
+        !isFocusedRef.current ||
+        unitIdRef.current !== requestedUnitId
+      ) {
+        nextEntry.nativeAd.destroy();
         return;
       }
 
       retryAttemptRef.current = 0;
       renderKeyRef.current += 1;
-      setEntry({ nativeAd, renderKey: renderKeyRef.current, loadedAt: Date.now() });
+      setEntry({ ...nextEntry, renderKey: renderKeyRef.current });
+      // 화면에 정상 인계된 뒤에만 다음 슬롯용 한 건을 채운다.
+      void preloadNativeAd(requestedUnitId);
     } catch (error: unknown) {
-      console.warn('[admob] 네이티브 광고 로드 실패', error);
+      if (isNoFillError(error)) {
+        if (__DEV__) console.info('[admob] 네이티브 광고 재고 없음', error);
+      } else {
+        console.warn('[admob] 네이티브 광고 로드 실패', error);
+      }
       scheduleRetryRef.current();
     } finally {
-      inFlightRef.current = false;
+      inFlightUnitIdsRef.current.delete(requestedUnitId);
     }
   }, [clearRetryTimer, shouldLoad, unitId]);
 
   scheduleRetryRef.current = () => {
+    if (!isMountedRef.current || !isFocusedRef.current) return;
     const delay = NATIVE_AD_RETRY_DELAYS_MS[retryAttemptRef.current];
     if (delay === undefined) return;
 
     retryAttemptRef.current += 1;
     clearRetryTimer();
+    const jitteredDelay = Math.round(delay * (1 + (Math.random() * 2 - 1) * RETRY_JITTER_RATIO));
     retryTimerRef.current = setTimeout(() => {
       retryTimerRef.current = null;
-      if (!isMountedRef.current) return;
+      if (!isMountedRef.current || !isFocusedRef.current) return;
       void requestNativeAd();
-    }, delay);
+    }, jitteredDelay);
   };
 
   useEffect(() => {
     if (!shouldLoad || !isFocused) return;
 
     // 이미 표시 중인 광고가 충분히 최신이면 그대로 둔다
-    if (entry !== null && Date.now() - entry.loadedAt <= NATIVE_AD_STALE_AFTER_MS) return;
+    if (entry !== null && Date.now() - entry.loadedAt < NATIVE_AD_MAX_AGE_MS) return;
 
     void requestNativeAd();
+  }, [entry, isFocused, requestNativeAd, shouldLoad]);
+
+  // 한 화면을 오래 열어 둔 경우에도 1시간을 넘기기 전에 자동 교체한다.
+  useEffect(() => {
+    if (!entry || !isFocused || !shouldLoad) return;
+
+    const remainingMs = Math.max(0, NATIVE_AD_MAX_AGE_MS - (Date.now() - entry.loadedAt));
+    const timer = setTimeout(() => {
+      void requestNativeAd();
+    }, remainingMs);
+
+    return () => clearTimeout(timer);
   }, [entry, isFocused, requestNativeAd, shouldLoad]);
 
   return {

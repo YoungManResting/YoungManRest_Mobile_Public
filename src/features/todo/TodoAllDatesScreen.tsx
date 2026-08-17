@@ -6,7 +6,7 @@ import { NativeAdCard } from '@/components/ads';
 import { useStackContentTopInset } from '@/components/navigation/StackContentLayout';
 import { systemAccent, useAppColors } from '@/theme';
 
-import { dateKey, formatFullDate, startOfDay } from './date-utils';
+import { formatFullDate } from './date-utils';
 import { TODO_CONTENT_INSET, TodoPlanRow } from './TodoPlanRow';
 import { TodoComposerSheet } from './TodoComposerSheet';
 import { useTodoStore } from './TodoStore';
@@ -20,28 +20,26 @@ type TodoDateSection = {
 };
 
 function makeSections(items: TodoItem[]): TodoDateSection[] {
-  const grouped = new Map<string, { date: Date; items: TodoItem[] }>();
+  const grouped = new Map<string, TodoItem[]>();
 
   for (const item of items) {
-    const normalizedDate = startOfDay(item.date);
-    const key = dateKey(normalizedDate);
-    const group = grouped.get(key);
+    const group = grouped.get(item.date);
     if (group) {
-      group.items.push(item);
+      group.push(item);
     } else {
-      grouped.set(key, { date: normalizedDate, items: [item] });
+      grouped.set(item.date, [item]);
     }
   }
 
   return [...grouped.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
-    .map(([key, group]) => {
-      const completedCount = group.items.filter((item) => item.isCompleted).length;
+    .map(([key, groupItems]) => {
+      const completedCount = groupItems.filter((item) => item.completed).length;
       return {
         key,
-        title: formatFullDate(group.date),
-        progress: group.items.length ? completedCount / group.items.length : 0,
-        data: group.items,
+        title: formatFullDate(key),
+        progress: groupItems.length ? completedCount / groupItems.length : 0,
+        data: groupItems,
       };
     });
 }
@@ -63,13 +61,13 @@ export function TodoAllDatesScreen() {
 
   const showActions = (item: TodoItem) => {
     Alert.alert(item.title, undefined, [
-      { text: '삭제', style: 'destructive', onPress: () => deleteTodo(item.id) },
+      { text: '삭제', style: 'destructive', onPress: () => void deleteTodo(item.todoId) },
       { text: '취소', style: 'cancel' },
     ]);
   };
 
   const handleSave = (draft: TodoDraft) => {
-    saveTodo(editingItem?.id ?? null, draft);
+    void saveTodo(editingItem?.todoId ?? null, draft);
   };
 
   return (
@@ -77,7 +75,7 @@ export function TodoAllDatesScreen() {
       <Stack.Screen options={{ headerTitle: '목록' }} />
       <SectionList
         sections={sections}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => String(item.todoId)}
         contentContainerStyle={[styles.content, { paddingTop: topInset }]}
         showsVerticalScrollIndicator
         stickySectionHeadersEnabled
@@ -117,6 +115,7 @@ export function TodoAllDatesScreen() {
           setEditingItem(null);
         }}
         onSubmit={handleSave}
+        onDelete={(todoId) => void deleteTodo(todoId)}
       />
     </View>
   );

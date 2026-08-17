@@ -2,70 +2,96 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type PropsWithChildren,
 } from 'react';
 
-import { createMockTodos } from './mock-data';
-import { startOfDay } from './date-utils';
+import { useSession } from '@/auth/session';
+
+import { createTodo, getTodos, removeTodo, updateTodo, updateTodoCompletion } from './api';
 import type { TodoDraft, TodoItem } from './types';
 
 type TodoStoreValue = {
   items: TodoItem[];
-  saveTodo: (id: string | null, draft: TodoDraft) => void;
-  toggleTodo: (id: string) => void;
-  deleteTodo: (id: string) => void;
-  moveTodo: (id: string, date: Date) => void;
+  loading: boolean;
+  saveTodo: (todoId: number | null, draft: TodoDraft) => Promise<void>;
+  toggleTodo: (todoId: number) => Promise<void>;
+  deleteTodo: (todoId: number) => Promise<void>;
+  moveTodo: (todoId: number, date: string) => Promise<void>;
 };
 
 const TodoStoreContext = createContext<TodoStoreValue | null>(null);
 
-function createId() {
-  return `mock-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-}
-
 export function TodoProvider({ children }: PropsWithChildren) {
-  const [items, setItems] = useState(createMockTodos);
+  const { user } = useSession();
+  const [items, setItems] = useState<TodoItem[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const saveTodo = useCallback((id: string | null, draft: TodoDraft) => {
-    const normalizedDraft = {
-      ...draft,
-      date: startOfDay(draft.date),
-      deadlineDate: draft.deadlineDate ? startOfDay(draft.deadlineDate) : null,
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setItems([]);
+      return;
+    }
+    setLoading(true);
+    getTodos()
+      .then((todos) => {
+        if (active) setItems(todos);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
     };
+  }, [user]);
 
-    setItems((current) => {
-      if (id) {
-        return current.map((item) => (item.id === id ? { ...item, ...normalizedDraft } : item));
-      }
-
-      return [...current, { ...normalizedDraft, id: createId(), isCompleted: false }];
-    });
-  }, []);
-
-  const toggleTodo = useCallback((id: string) => {
+  const saveTodo = useCallback(async (todoId: number | null, draft: TodoDraft) => {
+    const saved = todoId ? await updateTodo(todoId, draft) : await createTodo(draft);
     setItems((current) =>
-      current.map((item) =>
-        item.id === id ? { ...item, isCompleted: !item.isCompleted } : item
-      )
+      todoId
+        ? current.map((item) => (item.todoId === todoId ? saved : item))
+        : [...current, saved]
     );
   }, []);
 
-  const deleteTodo = useCallback((id: string) => {
-    setItems((current) => current.filter((item) => item.id !== id));
+  const toggleTodo = useCallback(
+    async (todoId: number) => {
+      const currentItem = items.find((item) => item.todoId === todoId);
+      if (!currentItem) return;
+      const saved = await updateTodoCompletion(todoId, !currentItem.completed);
+      setItems((current) => current.map((item) => (item.todoId === todoId ? saved : item)));
+    },
+    [items]
+  );
+
+  const deleteTodo = useCallback(async (todoId: number) => {
+    await removeTodo(todoId);
+    setItems((current) => current.filter((item) => item.todoId !== todoId));
   }, []);
 
-  const moveTodo = useCallback((id: string, date: Date) => {
-    const normalizedDate = startOfDay(date);
-    setItems((current) =>
-      current.map((item) => (item.id === id ? { ...item, date: normalizedDate } : item))
-    );
-  }, []);
+  const moveTodo = useCallback(
+    async (todoId: number, date: string) => {
+      const item = items.find((candidate) => candidate.todoId === todoId);
+      if (!item) return;
+      const saved = await updateTodo(todoId, {
+        title: item.title,
+        description: item.description,
+        date,
+        dueDate: item.dueDate && item.dueDate < date ? null : item.dueDate,
+      });
+      setItems((current) =>
+        current.map((candidate) => (candidate.todoId === todoId ? saved : candidate))
+      );
+    },
+    [items]
+  );
 
   const value = useMemo(
-    () => ({ items, saveTodo, toggleTodo, deleteTodo, moveTodo }),
-    [deleteTodo, items, moveTodo, saveTodo, toggleTodo]
+    () => ({ items, loading, saveTodo, toggleTodo, deleteTodo, moveTodo }),
+    [deleteTodo, items, loading, moveTodo, saveTodo, toggleTodo]
   );
 
   return <TodoStoreContext.Provider value={value}>{children}</TodoStoreContext.Provider>;

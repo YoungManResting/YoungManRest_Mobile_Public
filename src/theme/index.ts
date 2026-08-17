@@ -18,6 +18,9 @@ export { systemAccent } from './system-accent';
 
 const INK = '#181718';
 
+/** 스플래시·인증 화면에 사용하는 쉬었음 브랜드 원색. */
+export const BRAND_GREEN = '#2DA54E';
+
 /** iOS 시스템 기본 회색(라이트) — systemGray6 / systemGroupedBackground 와 동일한 값. */
 export const APPLE_SYSTEM_GRAY_6 = '#F2F2F7';
 

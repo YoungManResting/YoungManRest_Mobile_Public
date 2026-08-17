@@ -13,7 +13,7 @@ type TodoPlanListProps = {
   backgroundColor: string;
   textColor: string;
   mutedColor: string;
-  onToggle: (id: string) => void;
+  onToggle: (todoId: number) => void;
   onOpen: (item: TodoItem) => void;
   onRequestActions: (item: TodoItem) => void;
 };
@@ -36,7 +36,7 @@ export function TodoPlanList({
   return (
     <FlatList
       data={items}
-      keyExtractor={(item) => item.id}
+      keyExtractor={(item) => String(item.todoId)}
       style={[styles.list, { backgroundColor }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator

@@ -11,7 +11,7 @@ type TodoPlanRowProps = {
   textColor: string;
   mutedColor: string;
   isLast: boolean;
-  onToggle: (id: string) => void;
+  onToggle: (todoId: number) => void;
   onOpen: (item: TodoItem) => void;
   onRequestActions: (item: TodoItem) => void;
 };
@@ -29,12 +29,12 @@ export function TodoPlanRow({
     <View>
       <View style={styles.row}>
         <Pressable
-          accessibilityLabel={`${item.title} ${item.isCompleted ? '완료됨' : '미완료'}`}
+          accessibilityLabel={`${item.title} ${item.completed ? '완료됨' : '미완료'}`}
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: item.isCompleted }}
-          onPress={() => onToggle(item.id)}
-          style={[styles.check, item.isCompleted && { backgroundColor: systemAccent }]}>
-          <Text style={styles.checkMark}>{item.isCompleted ? '✓' : ''}</Text>
+          accessibilityState={{ checked: item.completed }}
+          onPress={() => onToggle(item.todoId)}
+          style={[styles.check, item.completed && { backgroundColor: systemAccent }]}>
+          <Text style={styles.checkMark}>{item.completed ? '✓' : ''}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -45,11 +45,16 @@ export function TodoPlanRow({
             numberOfLines={2}
             style={[
               styles.title,
-              { color: item.isCompleted ? mutedColor : textColor },
-              item.isCompleted && styles.completed,
+              { color: item.completed ? mutedColor : textColor },
+              item.completed && styles.completed,
             ]}>
             {item.title}
           </Text>
+          {item.description ? (
+            <Text numberOfLines={1} style={[styles.description, { color: mutedColor }]}>
+              {item.description}
+            </Text>
+          ) : null}
         </Pressable>
       </View>
       {!isLast ? <View style={styles.divider} /> : null}
@@ -89,6 +94,11 @@ const styles = StyleSheet.create({
   },
   completed: {
     textDecorationLine: 'line-through',
+  },
+  description: {
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 2,
   },
   divider: {
     backgroundColor: 'rgba(142, 142, 147, 0.20)',

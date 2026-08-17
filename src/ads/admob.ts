@@ -53,7 +53,9 @@ let initialization: Promise<AdapterStatus[]> | null = null;
  * 광고를 로드하기 전에 이 Promise 가 settle 되기를 기다려야 한다.
  */
 export function initializeAdMob(): Promise<AdapterStatus[]> {
-  initialization ??= (async () => {
+  if (initialization) return initialization;
+
+  const request = (async () => {
     await requestTrackingPermissionIfNeeded();
 
     if (__DEV__) {
@@ -63,6 +65,12 @@ export function initializeAdMob(): Promise<AdapterStatus[]> {
 
     return mobileAds().initialize();
   })();
+
+  // 일시적인 초기화 실패를 앱 실행 내내 캐시하지 않고 다음 광고 요청에서 복구할 수 있게 한다.
+  initialization = request.catch((error: unknown) => {
+    initialization = null;
+    throw error;
+  });
 
   return initialization;
 }

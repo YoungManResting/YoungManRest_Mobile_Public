@@ -11,8 +11,8 @@ import { initializeAdMob } from './admob';
  * 네이티브 광고 요청 옵션 및 로딩 헬퍼.
  *
  * - SDK 초기화(iOS ATT 포함)가 끝난 뒤에만 요청한다.
- * - 카드 레이아웃이 가로형 미디어를 기준으로 하므로 LANDSCAPE 를 선호하되,
- *   재고가 없으면(no-fill) 비율 제약을 풀고 한 번 더 시도한다.
+ * - 카드 레이아웃에 맞게 LANDSCAPE 를 선호한다. 이 값은 필터가 아닌 선호값이므로
+ *   no-fill 때 ANY 로 즉시 중복 요청하지 않는다(미디에이션 체인 전체 재호출 방지).
  */
 
 /** 모든 네이티브 광고 요청에 공통 적용되는 옵션 */
@@ -45,17 +45,10 @@ const NO_FILL_ERROR_CODES = new Set([
 export async function loadNativeAd(unitId: string): Promise<NativeAd> {
   await initializeAdMob();
 
-  try {
-    return await NativeAd.createForAdRequest(
-      unitId,
-      nativeAdRequestOptions(NativeMediaAspectRatio.LANDSCAPE),
-    );
-  } catch (error: unknown) {
-    if (!isNoFillError(error)) throw error;
-
-    // 가로형 재고가 없을 뿐일 수 있으므로 비율 제약 없이 재시도
-    return NativeAd.createForAdRequest(unitId, nativeAdRequestOptions(NativeMediaAspectRatio.ANY));
-  }
+  return NativeAd.createForAdRequest(
+    unitId,
+    nativeAdRequestOptions(NativeMediaAspectRatio.LANDSCAPE),
+  );
 }
 
 export function isNoFillError(error: unknown): boolean {
