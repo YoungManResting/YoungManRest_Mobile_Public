@@ -199,6 +199,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
         ios: {
           useFrameworks: 'static',
+          // 반복하는 EAS Local iOS 빌드에서 C/C++ 컴파일 결과를 로컬 ccache로 재사용한다.
+          ccacheEnabled: true,
           extraPods: [
             {
               name: 'GoogleMobileAdsMediationPangle',
