@@ -17,8 +17,7 @@ export const PROFILE_WEBVIEW_PAGES = {
   portfolio: { path: '/webview/portfolio', title: '포트폴리오' },
   terms: { path: '/webview/terms', title: '서비스 이용 약관' },
   privacy: { path: '/webview/privacy', title: '개인정보 처리방침' },
-  // TODO: 프론트엔드에 /webview/support 페이지가 아직 없다 (추가되면 그대로 동작)
-  support: { path: '/webview/support', title: '피드백 보내기' },
+  support: { path: '/webview/form/support', title: '피드백 보내기' },
 } as const;
 
 /**
