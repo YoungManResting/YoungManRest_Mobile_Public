@@ -8,6 +8,7 @@ import {
 
 import { useStackContentTopInset } from '@/components/navigation/StackContentLayout';
 import { webviewSessionHeaders } from '@/auth/api';
+import { useSession } from '@/auth/session';
 import { systemAccent, useAppColors } from '@/theme';
 
 import { ProfileWebviewFallback } from './ProfileWebviewFallback';
@@ -34,7 +35,18 @@ export type WebviewScreenProps = {
 };
 
 export function ProfileWebviewScreen({ slug }: ProfileWebviewScreenProps) {
-  return <WebviewScreen url={profileWebviewUrl(slug)} />;
+  const { signOut } = useSession();
+
+  const handleMessage = useCallback(
+    (data: string) => {
+      if (slug === 'mypage' && isLogOutMessage(data)) {
+        void signOut().catch(() => undefined);
+      }
+    },
+    [signOut, slug]
+  );
+
+  return <WebviewScreen url={profileWebviewUrl(slug)} onMessage={handleMessage} />;
 }
 
 /** 같은 서비스 origin의 페이지를 앱 안에서 표시하는 공통 웹뷰. */
@@ -153,6 +165,20 @@ function webviewSessionUrl(url: string, origin: string | null) {
   const target = new URL(url);
   const returnTo = `${target.pathname}${target.search}`;
   return `${origin}/api/mobile/auth/webview?returnTo=${encodeURIComponent(returnTo)}`;
+}
+
+function isLogOutMessage(value: string) {
+  try {
+    const message: unknown = JSON.parse(value);
+    return (
+      typeof message === 'object' &&
+      message !== null &&
+      'type' in message &&
+      message.type === 'logout'
+    );
+  } catch {
+    return false;
+  }
 }
 
 function createAndroidTopInsetScript(topInset: number) {
