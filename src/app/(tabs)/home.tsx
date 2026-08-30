@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { NativeAdCard } from '@/components/ads';
@@ -8,13 +10,25 @@ import { webviewUrl } from '@/features/profile/webview-pages';
 
 /** 홈 탭 — 웹뷰 전용 홈 루트(`/webview/home`)를 표시한다. */
 export default function HomeScreen() {
+  const router = useRouter();
+  const handleOpenPost = useCallback(
+    (category: string, slug: string) => {
+      router.navigate('/community');
+      router.push({ pathname: '/community/[slug]', params: { category, slug } });
+    },
+    [router]
+  );
+
   return (
     <View style={styles.screen}>
       <TabHeader title={TAB_TITLES.home} />
       <View style={styles.main}>
         <ScrollView contentContainerStyle={styles.content}>
           <NativeAdCard />
-          <HomeWebviewContent url={webviewUrl('/webview/home')} />
+          <HomeWebviewContent
+            url={webviewUrl('/webview/home')}
+            onOpenPost={handleOpenPost}
+          />
         </ScrollView>
       </View>
     </View>
