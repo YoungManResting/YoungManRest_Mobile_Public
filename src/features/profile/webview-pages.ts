@@ -14,7 +14,6 @@ import type { Href } from 'expo-router';
 
 export const PROFILE_WEBVIEW_PAGES = {
   mypage: { path: '/webview/mypage', title: '프로필 관리' },
-  portfolio: { path: '/webview/portfolio', title: '포트폴리오' },
   terms: { path: '/webview/terms', title: '서비스 이용 약관' },
   privacy: { path: '/webview/privacy', title: '개인정보 처리방침' },
   support: { path: '/webview/form/support', title: '피드백 보내기' },
