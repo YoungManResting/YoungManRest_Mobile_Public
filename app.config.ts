@@ -179,7 +179,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
       },
     ],
-    // Google AdMob (네이티브 광고). 앱 ID 는 .env.* / eas.json 에서 주입.
+    // Google AdMob (네이티브 광고). 앱 ID는 빌드 환경 변수로 주입합니다.
     [
       'react-native-google-mobile-ads',
       {
@@ -226,6 +226,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   extra: {
     appVariant: APP_VARIANT,
-    eas: { projectId: EAS_PROJECT_ID },
+    ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
   },
 });
